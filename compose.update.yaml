@@ -1,0 +1,24 @@
+name: temfyla-update
+services:
+  db_update:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: temfyla
+      POSTGRES_DB: temfyla_update
+      POSTGRES_PASSWORD: ${UPDATE_DB_PASSWORD:?Execute scripts/preparar_update.py}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - update_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "temfyla", "-d", "temfyla_update"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+volumes:
+  update_postgres_data:
