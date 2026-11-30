@@ -105,3 +105,22 @@
 .tf-stars button { min-width:44px; min-height:44px; display:grid; place-items:center; color:#a35b00; border-radius:10px; background:#fff5dd; }
 .tf-pagination { justify-content:space-between; font-size:12px; }
 @media(max-width:390px) { .tf-ticket-card { padding:18px 14px; } .tf-ticket-location { flex-wrap:wrap; } .tf-ticket-controls,.tf-rating { padding:16px; } .tf-pagination { gap:8px; } .tf-pagination .tf-button { padding:8px 10px; } }
+.tf-forecast { margin:18px; padding:18px; border:1px solid #f4c99b; border-radius:17px; color:#8a3f16; background:linear-gradient(135deg,#fffaf4,#fff); display:flex; flex-direction:column; gap:8px; }
+.tf-forecast h4 { display:flex; align-items:center; gap:6px; font-size:11px; letter-spacing:.06em; }
+.tf-forecast strong { font-size:clamp(24px,5vw,34px); color:#ad4611; letter-spacing:-.04em; }
+.tf-forecast p { font-size:13px; font-weight:650; }
+.tf-forecast small { display:flex; gap:6px; align-items:flex-start; font-size:11px; }
+.tf-forecast small svg { flex-shrink:0; }
+.tf-forecast-stale { background:#f6f5fa; border-color:#dad6e7; color:#56516a; }
+.tf-forecast-stale strong { color:#56516a; font-size:23px; }
+.tf-forecast-empty { padding:18px; font-size:12px; }
+.tf-conflict { padding:20px; border:1px solid #edcf8d; border-radius:18px; background:#fff9e9; color:#744514; display:flex; flex-direction:column; gap:8px; }
+.tf-conflict h3 { color:#744514; }
+.tf-inbox { display:block; }
+.tf-inbox summary { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; font-weight:700; }
+.tf-inbox summary:after { content:'+'; margin-left:auto; font-size:20px; color:#6d28d9; }
+.tf-inbox[open] summary:after { content:'−'; }
+.tf-inbox-item { display:flex; flex-direction:column; gap:7px; border-top:1px solid #e8e4f3; padding:16px 8px; overflow-wrap:anywhere; }
+.tf-inbox-item.unread { border-left:3px solid #8b5cf6; padding-left:12px; background:#fcfaff; }
+.tf-inbox-item p { font-size:13px; color:#52627a; }
+.tf-inbox-item .tf-text-button { align-self:flex-start; }
