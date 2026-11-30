@@ -48,6 +48,7 @@
 .tf-badge { display:inline-flex; padding:3px 9px; border-radius:100px; color:#5b21b6; background:#eee8ff; font-size:12px; font-weight:700; margin-top:6px; }
 .tf-green { color:#176147; background:#e1f4eb; }
 .tf-edit-row { display:flex; flex-direction:column; gap:12px; padding:16px 0; border-bottom:1px solid #e9e8f2; }
+.tf-service-card { display:flex; flex-direction:column; gap:12px; border:1px solid #ddd6fe; background:#faf8ff; border-radius:16px; padding:18px; overflow-wrap:anywhere; }
 .tf-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .tf-divider { border-top:1px solid #e9e8f2; padding-top:20px; margin-top:4px; }
 .tf-checkboxes { display:flex; flex-wrap:wrap; gap:12px; border:0; min-width:0; }

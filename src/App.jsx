@@ -4,7 +4,7 @@ import { useCompanySession } from './hooks/useCompanySession';
 import { useLandingDemo } from './hooks/useLandingDemo';
 import LandingPage from './pages/publico/landing/LandingPage';
 import ClientAppPage from './pages/cliente/app/ClientAppPage';
-import CompanyDashboardPage from './pages/empresa/painel/CompanyDashboardPage';
+import OperationsPage from './pages/empresa/painel/OperationsPage';
 import ProfessionalWorkspacePage from './pages/profissional/consultorio/ProfessionalWorkspacePage';
 import NotificationBanner from './components/compartilhados/NotificationBanner';
 import { getPendingCompanyRegistration } from './services/authService';
@@ -104,10 +104,8 @@ export default function App() {
         onOpenPricing={() => navigate('/app')} handleOpenCompanySignup={handleOpenCompanySignup}
         handleOpenDashboard={handleOpenDashboard} handleOpenProfessional={handleOpenProfessional} handleLogout={handleLogout} />}
       {(isAppRoute || ['/ativar', '/recuperar', '/verify', '/reset', '/invite'].includes(currentPath)) && <ClientAppPage currentPath={({ '/ativar': '/app/convite', '/recuperar': '/app/redefinir', '/verify': '/app/verificar', '/reset': '/app/redefinir', '/invite': '/app/convite' })[currentPath] || currentPath} navigate={navigate} onGoToLanding={() => navigate('/')} />}
-      {isCompanyRoute && <CompanyDashboardPage currentPath={currentPath} navigate={navigate} session={session}
-        businessData={businessData} onUpdateBusinessData={(data) => { if (data) setBusinessData(data); }}
-        onNotify={showToast} onReportDelay={demo.handleReportDelay} onLogout={handleLogout} onGoToSignup={handleOpenCompanySignup} />}
-      {isProfessionalRoute && <ProfessionalWorkspacePage onGoToSite={() => navigate('/')} onGoToClient={() => navigate('/app')} />}
+      {isCompanyRoute && <OperationsPage navigate={navigate} />}
+      {isProfessionalRoute && <OperationsPage navigate={navigate} professional />}
       {isCheckoutRoute && <main className="client-checkin-page"><div className="client-checkin-container"><h1>TemFyla</h1><p>O acesso à empresa é enviado por convite. A contratação não faz parte deste protótipo.</p><button className="btn-primary" onClick={() => navigate('/')}>Voltar ao site</button></div></main>}
       </>}
     </div>

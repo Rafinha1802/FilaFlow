@@ -15,7 +15,8 @@ Essa instrução substitui a espera por aprovação manual antes de cada commit.
 | 8.1 | Implementado na DEVBackEnd | Código único por janela móvel de 24 horas e emissão idempotente. |
 | 8.2 | Concluído automaticamente | Código/QR, serviço e pedido no app; Playwright com API e PostgreSQL reais confirma a mesma senha pela recepção. Reconexão fecha o heartbeat anterior. |
 | 8.3 | Implementado na DEVBackEnd | Atendimento ativo por profissional; duas pessoas compartilham a fila. |
-| 8.4–12.3 | Em execução | Evidências serão acrescentadas conforme os testes de cada recorte terminarem. |
+| 8.4 | Concluído automaticamente | Painel e consultório usam coleção de ativos por serviço. Playwright abre duas sessões profissionais, chama duas senhas e conclui uma preservando a outra. |
+| 9.1–12.3 | Em execução | Evidências serão acrescentadas conforme os testes de cada recorte terminarem. |
 
 Homolog e main permanecem no estado anterior. O aceite manual final está
 pendente e não deve ser confundido com a aprovação de implementação.
