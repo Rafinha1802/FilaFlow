@@ -56,6 +56,7 @@ def serialize(conn,row):
     data={key:row.get(key) for key in ('id','queue_id','client_account_id','company_id','company_name','unit_id','unit_name',
         'service_id','service_name','status','is_priority','issued_at','confirmed_at','waiting_since','called_at','finished_at',
         'cancelled_at','resource_id','resource_name','customer_name','version','source')}
+    data['needs_resource_reconciliation']=row.get('needs_resource_reconciliation',False)
     data['ticket_number']='#'+str(row['id'])
     ahead=0
     if row['status']=='waiting':

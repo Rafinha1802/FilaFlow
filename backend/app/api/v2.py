@@ -2,6 +2,7 @@
 from fastapi import APIRouter,Depends,Request,Query
 from app.v2 import identity as auth, organizations as org
 from app.v2 import access,tickets,events
+from app.v2 import attendance
 
 router=APIRouter(prefix='/api/v2')
 
@@ -140,3 +141,23 @@ def confirm(ticket_id:int,data:tickets.Confirmation,user=Depends(auth.operator_u
 @router.get('/events')
 def read_events(after:int=Query(0,ge=0),user=Depends(auth.current_user)):
     return events.read_events(user,after)
+
+
+@router.post('/operations/next')
+def call_next(data:attendance.NextInput,user=Depends(auth.operator_user)):
+    return attendance.call_next(data,user)
+
+
+@router.post('/operations/tickets/{ticket_id}/finish')
+def finish(ticket_id:int,user=Depends(auth.operator_user)):
+    return attendance.finish(ticket_id,user)
+
+
+@router.post('/platform/legacy-tickets/{ticket_id}/resource')
+def reconcile(ticket_id:int,data:attendance.ResourceInput,user=Depends(auth.platform_user)):
+    return attendance.reconcile(ticket_id,data,user)
+
+
+@router.patch('/operations/resources/{resource_id}')
+def pause(resource_id:str,data:attendance.PauseInput,user=Depends(auth.operator_user)):
+    return attendance.pause(resource_id,data,user)
