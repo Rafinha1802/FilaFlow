@@ -21,5 +21,5 @@ export async function scenario(request) {
   await api(request, '/auth/verify', { token: fixture('mail', customer).token });
   const customerToken = await token(request, customer, 'client');
   const entry = await api(request, `/units/${unit.id}/access-code`, undefined, ownerToken);
-  return { owner, ownerToken, company, unit, service, professionals, customer, customerToken, entry };
+  return { platform, owner, ownerToken, company, unit, service, professionals, customer, customerToken, entry };
 }

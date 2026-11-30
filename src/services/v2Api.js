@@ -20,12 +20,16 @@ export class ApiError extends Error {
 export async function api(path, { context, body, headers, ...options } = {}) {
   const token = context ? tokenFor(context) : null;
   if (context && !token) throw new ApiError('Entre na sua conta para continuar.', 401);
-  const response = await fetch(`${ROOT}${path}`, {
+  let response;
+  try { response = await fetch(`${ROOT}${path}`, {
     ...options,
     headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-  });
+  }); } catch (error) {
+    if (error.name === 'AbortError') throw error;
+    throw new ApiError('Não foi possível conectar ao servidor. Confira sua conexão e tente novamente.', 0);
+  }
   if (context && tokenFor(context) !== token) throw new DOMException('Sessão alterada.', 'AbortError');
   let data;
   try { data = response.status === 204 ? null : await response.json(); }

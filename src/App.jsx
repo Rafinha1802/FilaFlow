@@ -1,25 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useAppRouter } from './router/useAppRouter';
-import { useCompanySession } from './hooks/useCompanySession';
+import { useV2Session } from './hooks/useV2Session';
 import { useLandingDemo } from './hooks/useLandingDemo';
 import LandingPage from './pages/publico/landing/LandingPage';
 import ClientAppPage from './pages/cliente/app/ClientAppPage';
 import OperationsPage from './pages/empresa/painel/OperationsPage';
-import ProfessionalWorkspacePage from './pages/profissional/consultorio/ProfessionalWorkspacePage';
 import NotificationBanner from './components/compartilhados/NotificationBanner';
-import { getPendingCompanyRegistration } from './services/authService';
-import { fetchQueues } from './services/api';
 import CompanyManagementPage from './pages/empresa/gestao/CompanyManagementPage';
 import PlatformPage from './pages/plataforma/PlatformPage';
 
 export default function App() {
   const { currentPath, navigate, isAppRoute, isCompanyRoute, isCheckoutRoute,
     isProfessionalRoute, isSiteRoute } = useAppRouter();
-  const session = useCompanySession(currentPath, isCompanyRoute);
-  const [pendingRegistrationData, setPendingRegistrationData] = useState(() => getPendingCompanyRegistration());
-  const [checkoutPlan, setCheckoutPlan] = useState('Profissional');
-  const [checkoutCycle, setCheckoutCycle] = useState('monthly');
-  const [isPricingOpen, setIsPricingOpen] = useState(false);
+  const operator = useV2Session('operator');
+  const session = { isAuthenticated: !!operator.user, currentUser: operator.user, logout: operator.logout };
   const [callAlertMessage, setCallAlertMessage] = useState(null);
   const showToast = (message) => {
     setCallAlertMessage(message);
@@ -46,47 +40,6 @@ export default function App() {
   };
 
   const demo = useLandingDemo({ navigate, playChime, showToast });
-  // Business / Company Data State
-  const [businessData, setBusinessData] = useState({
-    companyName: 'Clínica Vida',
-    unitName: 'Unidade Centro',
-    attendantName: 'Dr. Carlos Mendes',
-    category: 'Clínica',
-    room: 'Consultório 04'
-  });
-
-  // -------------------------------------------------------------
-  // Sincronização Automática com o Backend FastAPI & WebSockets
-  // -------------------------------------------------------------
-  useEffect(() => {
-    // 2. Busca filas reais do backend FastAPI
-    async function syncBackendData() {
-      try {
-        const queues = await fetchQueues();
-        if (Array.isArray(queues) && queues.length > 0) {
-          console.log('[TemFyla] Filas sincronizadas com o backend:', queues);
-          const vidaQueue = queues.find((q) => q.id === 'clinica-vida') || queues[0];
-          if (vidaQueue) {
-            setBusinessData((prev) => ({
-              ...prev,
-              companyName: vidaQueue.companyName || prev.companyName,
-              attendantName: vidaQueue.attendantName || prev.attendantName,
-              room: vidaQueue.room || prev.room
-            }));
-
-
-          }
-        }
-      } catch (err) {
-        console.warn('[TemFyla] Rodando com dados locais:', err);
-      }
-    }
-
-    syncBackendData();
-
-  }, []);
-
-
   const handleOpenCompanySignup = () => navigate('/empresa/gestao');
   const handleOpenDashboard = () => navigate(session.isAuthenticated ? '/empresa/dashboard' : '/empresa/login');
   const handleOpenProfessional = () => navigate('/profissional');
@@ -104,7 +57,7 @@ export default function App() {
         onOpenPricing={() => navigate('/app')} handleOpenCompanySignup={handleOpenCompanySignup}
         handleOpenDashboard={handleOpenDashboard} handleOpenProfessional={handleOpenProfessional} handleLogout={handleLogout} />}
       {(isAppRoute || ['/ativar', '/recuperar', '/verify', '/reset', '/invite'].includes(currentPath)) && <ClientAppPage currentPath={({ '/ativar': '/app/convite', '/recuperar': '/app/redefinir', '/verify': '/app/verificar', '/reset': '/app/redefinir', '/invite': '/app/convite' })[currentPath] || currentPath} navigate={navigate} onGoToLanding={() => navigate('/')} />}
-      {isCompanyRoute && <OperationsPage navigate={navigate} />}
+      {isCompanyRoute && <OperationsPage navigate={navigate} displayOnly={currentPath === '/empresa/totem'} />}
       {isProfessionalRoute && <OperationsPage navigate={navigate} professional />}
       {isCheckoutRoute && <main className="client-checkin-page"><div className="client-checkin-container"><h1>TemFyla</h1><p>O acesso à empresa é enviado por convite. A contratação não faz parte deste protótipo.</p><button className="btn-primary" onClick={() => navigate('/')}>Voltar ao site</button></div></main>}
       </>}

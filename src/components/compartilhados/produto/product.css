@@ -124,3 +124,5 @@
 .tf-inbox-item.unread { border-left:3px solid #8b5cf6; padding-left:12px; background:#fcfaff; }
 .tf-inbox-item p { font-size:13px; color:#52627a; }
 .tf-inbox-item .tf-text-button { align-self:flex-start; }
+.tf-display .tf-service-card strong { font-size:clamp(48px,10vw,110px); text-align:center; color:#5b21b6; }
+.tf-display .tf-service-card p { text-align:center; font-size:22px; }

@@ -29,7 +29,6 @@ export default function ClientJourney({ user, mode }) {
     <Notice error>{remote.error || error}</Notice><Notice>{message}</Notice>
     {!history && <Inbox context="client" />}
     {!history && !!forecasts.data?.conflicts.length && <div className="tf-conflict" role="status"><h3>Possível conflito de horários</h3><p>As previsões de suas senhas podem se sobrepor. Você pode cancelar uma senha ou pedir à recepção para ceder uma posição, preservando sua prioridade.</p>{forecasts.data.conflicts.map((c) => <p key={c.ticket_ids.join('-')}>Senhas {c.ticket_ids.map((id) => `#${id}`).join(' e ')}</p>)}</div>}
-    {!mode && <UnitEntry user={user} onCreated={remote.reload} />}
     <section className="tf-stack" aria-label={history ? 'Histórico de atendimentos' : 'Minhas senhas'}>
       <div className="tf-page-heading"><h2 className="tf-card-title">{history ? <History size={22} /> : <Ticket size={22} />}{history ? 'Histórico de atendimentos' : 'Minhas senhas'}</h2><span className="tf-badge">{remote.data?.total ?? '…'} {history ? 'registros' : 'em andamento'}</span></div>
       <small className="tf-muted" role="status">{remote.connected ? 'Conectado · atualizações ao vivo' : 'Atualização automática · recuperando conexão quando necessário'}</small>
@@ -39,5 +38,6 @@ export default function ClientJourney({ user, mode }) {
         <div className="tf-actions tf-pagination"><button className="tf-button tf-secondary" disabled={!offset} onClick={() => setOffset(Math.max(0, offset - 10))}><ArrowLeft size={16} />Anterior</button><span>{offset + 1}–{offset + items.length} de {remote.data.total}</span><button className="tf-button tf-secondary" disabled={offset + 10 >= remote.data.total} onClick={() => setOffset(offset + 10)}>Próxima<ArrowRight size={16} /></button></div>
       </>}
     </section>
+    {!mode && <UnitEntry user={user} onCreated={remote.reload} />}
   </>;
 }

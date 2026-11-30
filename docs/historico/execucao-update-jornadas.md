@@ -20,7 +20,11 @@ Essa instrução substitui a espera por aprovação manual antes de cada commit.
 | 9.2 | Concluído automaticamente | Cartões reais, seleção de senhas, paginação, cancelamento, cessão e estrelas. Playwright percorre solicitação/aprovação, chamada, conclusão, avaliação e novo cancelamento; build aprovado. |
 | 10.1 | Implementado na DEVBackEnd | Referência configurada/histórica e previsões próprias, com capacidade compartilhada e contexto versionado. |
 | 10.2 | Concluído automaticamente | Previsões identificam origem e obsolescência; caixa persistida e alerta de conflito. Playwright valida duas unidades, seleção de senha e avisos recuperados após recarga; isolamento dos avisos testado no PostgreSQL. |
-| 11.1–12.3 | Em execução | Evidências serão acrescentadas conforme os testes de cada recorte terminarem. |
+| 11.1 | Implementado na DEVBackEnd | CatBoost nativo treinado com 1.200 registros sintéticos, informados por agregados do banco original em modo somente leitura. Avaliação temporal e comparação com referência, sem alegação de precisão real. |
+| 11.2 | Implementado na DEVBackEnd | Jobs com lease, recuperação, candidatos semanais e promoção/rollback controlados. 15 testes ML aprovados; inferência experimental publicada no laboratório. |
+| 12.1 | Implementado na DEVBackEnd | API com dois workers Linux, eventos cruzando Windows/Linux e benchmark spawn em ambos; treino e jobs executados também no container. |
+| 12.2 | Concluído automaticamente | Dez cenários E2E completos aprovados. Todos os portais entre 320 e 1440 px; teclado e câmera recusada; capturas anexadas em docs/evidencias/update. Um socket por contexto e replay agrupado, com teste específico contra tempestade de consultas. |
+| 12.3 | Em execução | Fechamento, inicializador e roteiro manual consolidado. |
 
 Homolog e main permanecem no estado anterior. O aceite manual final está
 pendente e não deve ser confundido com a aprovação de implementação.

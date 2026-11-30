@@ -36,8 +36,7 @@ export default function UnitEntry({ user, onCreated }) {
   const issue = async (event) => {
     event.preventDefault(); if (busy || !service) return;
     setBusy(true); setError('');
-    const id = requestId(`${user.id}:${service}`);
-    try { await api('/client/tickets', { context: 'client', method: 'POST', body: { service_id: service, request_id: id.value } }); id.done(); await onCreated(); }
+    try { const id = requestId(`${user.id}:${service}`); await api('/client/tickets', { context: 'client', method: 'POST', body: { service_id: service, request_id: id.value } }); id.done(); await onCreated(); }
     catch (err) { setError(err.message); } finally { setBusy(false); }
   };
   return <section className="tf-card"><div className="tf-card-title"><QrCode /><h2>Entrar em uma unidade</h2></div><p className="tf-muted">Use o código ou QR disponibilizado pela unidade para escolher seu atendimento.</p>

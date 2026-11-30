@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { INITIAL_QUEUES } from '../data/mockData';
-import { reportDelayApi } from '../services/api';
 
 // Estado da demonstração pública; a jornada persistida usa useClientCheckin.
 export function useLandingDemo({ navigate, playChime, showToast }) {
@@ -42,7 +41,6 @@ export function useLandingDemo({ navigate, playChime, showToast }) {
 
   // 2. Reportar Atraso (recalculado com IA)
   const handleReportDelay = async () => {
-    reportDelayApi('clinica-vida', 5).catch(() => {});
 
     setClientActiveQueues((prevQueues) =>
       prevQueues.map((queue) => {
