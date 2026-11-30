@@ -67,7 +67,7 @@ def extract_training(conn, company_id: str, *, cutoff: datetime) -> list[dict]:
     """
     rows = conn.execute("""
         SELECT u.company_id, u.id AS unit_id, s.id AS service_id, t.resource_id,
-               t.is_priority, s.default_duration_minutes, t.called_at,
+               t.is_priority, COALESCE(t.configured_duration_at_start,15) AS default_duration_minutes, t.called_at,
                CASE WHEN t.finished_at <= %s THEN t.finished_at END AS finished_at
         FROM tickets t JOIN queues q ON q.id=t.queue_id
         JOIN queue_units qu ON qu.queue_id=q.id JOIN units u ON u.id=qu.unit_id

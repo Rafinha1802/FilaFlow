@@ -141,3 +141,7 @@ def test_postgres_extraction_does_not_leak_or_use_future_labels(v2db):
         assert len(records)==2 and all(row["censored"] for row in records)
         assert all(row["duration_minutes"] is None for row in records)
         assert all("customer_name" not in row and "client_account_id" not in row for row in records)
+        conn.execute("UPDATE tickets SET configured_duration_at_start=12 WHERE queue_id='q'")
+        conn.execute("UPDATE unit_services SET default_duration_minutes=99 WHERE id='s'")
+        records=extract_training(conn,"c",cutoff=now)
+        assert all(row["configured_duration"]==12 for row in records)

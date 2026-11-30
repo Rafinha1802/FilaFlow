@@ -202,7 +202,12 @@ def main():
     parser.add_argument("--processes",type=int,default=1)
     parser.add_argument("--threads",type=int,default=1)
     parser.add_argument("--laboratory",action="store_true")
+    parser.add_argument("--env-file",help="Load an explicitly selected local configuration")
     args=parser.parse_args()
+    if args.env_file:
+        from dotenv import load_dotenv
+        load_dotenv(args.env_file,override=True)
+        os.environ["ML_DATABASE_URL"]=os.environ.get("DATABASE_URL","")
     url=os.environ.get("ML_DATABASE_URL")
     if not url:
         parser.error("Set ML_DATABASE_URL explicitly; no database is selected implicitly")

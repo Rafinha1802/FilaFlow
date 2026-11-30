@@ -35,8 +35,18 @@ Para expor o frontend em um telefone da rede local, configure o endereço
 público do frontend corretamente. A câmera do navegador exige HTTPS ou
 localhost; a alternativa de digitação do código continua disponível.
 
-Validação de infraestrutura: criação do projeto isolado e healthchecks
-concluídos; migrações 001–007 aplicadas e repetidas sem reaplicação; bootstrap
-repetido preservou a conta; API respondeu na porta8001. Testes de identidade
-do checkpoint7.2 passaram na regressão de73 testes PostgreSQL/Python.
-O teste físico final permanece pendente.
+Validação de infraestrutura: projeto e healthchecks concluídos; migrações
+001–013 aplicadas com ledger; bootstrap repetido preservou a conta. API
+Windows e Linux responderam e compartilharam eventos. O teste físico final
+permanece pendente; o frontend fornece o manual consolidado na sua branch.
+
+O perfil linux constrói a API com dois workers na porta 8002; o perfil ml
+constrói worker_linux com dependências nativas separadas e volume de modelos.
+Esses perfis não são iniciados por padrão. A inicialização Windows pode
+usar scripts/iniciar_update.py da DEVFrontEnd, que encontra este worktree,
+incluindo --prepare e --ml. Não é necessário mesclar as branches para testar.
+
+As configurações locais privadas pertencem ao laboratório. O exemplo
+backend/.env.example lista as variáveis de operação sem segredos. A API
+permanece sem CatBoost; backend/requirements-ml.txt pertence à venv/imagem
+do worker. Produção exige banco explícito e configurações próprias.

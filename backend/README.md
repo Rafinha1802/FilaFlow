@@ -4,6 +4,28 @@
 
 # ⚙️ TemFyla · API de filas
 
+**Da chegada à conclusão, uma mesma senha.** O update nas branches DEV
+acrescenta empresas/unidades, convites, cadastro cliente, serviços e recursos,
+código/QR por 24 horas, fila compartilhada, histórico, avaliações e avisos.
+A jornada /api/v2 usa PostgreSQL; os contratos abaixo de /api sem v2 são a
+referência legada e não devem contornar as regras novas.
+
+| Módulo | Responsabilidade |
+| --- | --- |
+| Identidade e gestão | Plataforma provisiona; responsável convida e delega por unidade. |
+| Atendimento | Prioridade/chegada, confirmação da recepção e exclusividade global por profissional. |
+| Previsão | Referência configurada/histórica e CatBoost em worker separado. |
+| Eventos | Outbox persistido, autorização por contexto e recuperação entre workers. |
+
+O laboratório usa banco, volume e Mailpit separados. Comece pelo
+[ambiente do update](../docs/desenvolvimento/ambiente-update.md),
+[execução ML](../docs/desenvolvimento/checkpoint-11-2.md) e
+[processos e medições](../docs/desenvolvimento/checkpoint-12-1.md).
+O treino sintético não demonstra precisão real. O aceite manual e a
+integração na Homolog permanecem pendentes.
+
+## Referência da jornada anterior
+
 [Produto](../README.md) · [Ambiente local](../docs/desenvolvimento/ambiente-local.md) · [Arquitetura](../docs/arquitetura/arquitetura-atual.md)
 
 API mínima em Python com FastAPI, independente do frontend React.

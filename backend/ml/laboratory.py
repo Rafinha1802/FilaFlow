@@ -16,7 +16,11 @@ def main():
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--aggregate-database", action="store_true")
     parser.add_argument("--output", default="ml/artifacts/laboratory")
+    parser.add_argument("--source-env",help="Explicit read-only source configuration for aggregate extraction")
     args = parser.parse_args()
+    if args.source_env:
+        from dotenv import dotenv_values
+        os.environ["ML_SOURCE_DATABASE_URL"]=dotenv_values(args.source_env).get("DATABASE_URL","")
     profile = None
     if args.aggregate_database:
         import psycopg

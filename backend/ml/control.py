@@ -15,7 +15,12 @@ def main():
     parser.add_argument("--company-id",required=True)
     parser.add_argument("--artifact",help="Path to model.cbm under ML_ARTIFACT_DIR")
     parser.add_argument("--laboratory",action="store_true")
+    parser.add_argument("--env-file",help="Explicit local laboratory configuration")
     args=parser.parse_args()
+    if args.env_file:
+        from dotenv import load_dotenv
+        load_dotenv(args.env_file,override=True)
+        os.environ["ML_DATABASE_URL"]=os.environ.get("DATABASE_URL","")
     if not os.getenv("ML_DATABASE_URL"):
         parser.error("ML_DATABASE_URL must select the dedicated laboratory database")
     with connect(os.environ["ML_DATABASE_URL"]) as conn:
@@ -27,7 +32,7 @@ def main():
                 parser.error("--artifact is required for activation")
             path=Path(args.artifact).resolve()
             manifest=json.loads(path.with_name("manifest.json").read_text(encoding="utf-8"))
-            result={"version":manifest["version"],"artifact_path":str(path),
+            result={"version":manifest["version"]+"-lab-"+hashlib.sha256(args.company_id.encode()).hexdigest()[:8],"artifact_path":str(path),
                     "artifact_sha256":hashlib.sha256(path.read_bytes()).hexdigest(),
                     "feature_schema":manifest["feature_schema"],"manifest":manifest,
                     "metrics":manifest["evaluation"]}

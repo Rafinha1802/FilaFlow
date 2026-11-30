@@ -73,8 +73,8 @@ def call_next(data,user):
                              (data.service_id,)).fetchone()
         if not waiting:
             return state_in_transaction(conn,service,user,unit)
-        conn.execute("UPDATE tickets SET status='active',called_at=clock_timestamp(),resource_id=%s,professional_account_id=%s,"
-                     'needs_resource_reconciliation=false,version=version+1 WHERE id=%s',(resource_id,resource['account_id'],waiting['id']))
+        conn.execute("UPDATE tickets SET status='active',called_at=clock_timestamp(),configured_duration_at_start=%s,resource_id=%s,professional_account_id=%s,"
+                     'needs_resource_reconciliation=false,version=version+1 WHERE id=%s',(service['default_duration_minutes'],resource_id,resource['account_id'],waiting['id']))
         row=ticket_row(conn,waiting['id'])
         record(conn,row,user['id'],'TICKET_CALLED')
         return state_in_transaction(conn,service,user,unit,serialize(conn,row))

@@ -11,7 +11,7 @@ from ml.features import SCHEMA_VERSION
 
 
 def artifact_root():
-    return Path(os.getenv("ML_ARTIFACT_DIR", str(Path(__file__).parent/"artifacts"))).resolve()
+    return Path(os.getenv("ML_ARTIFACT_DIR") or str(Path(__file__).parent/"artifacts")).resolve()
 
 
 def verify_artifact(model):
