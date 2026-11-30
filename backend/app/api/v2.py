@@ -161,3 +161,35 @@ def reconcile(ticket_id:int,data:attendance.ResourceInput,user=Depends(auth.plat
 @router.patch('/operations/resources/{resource_id}')
 def pause(resource_id:str,data:attendance.PauseInput,user=Depends(auth.operator_user)):
     return attendance.pause(resource_id,data,user)
+
+
+from app.v2 import lifecycle
+
+@router.post('/client/tickets/{ticket_id}/cancel')
+def cancel_ticket(ticket_id:int,user=Depends(auth.client_user)):
+    return lifecycle.cancel(ticket_id,user)
+
+@router.post('/client/tickets/{ticket_id}/postpone')
+def request_postponement(ticket_id:int,user=Depends(auth.client_user)):
+    return lifecycle.postpone(ticket_id,user)
+
+@router.post('/operations/postponements/{request_id}/approve')
+def approve_postponement(request_id:int,user=Depends(auth.operator_user)):
+    return lifecycle.decide(request_id,user,True)
+
+@router.post('/operations/postponements/{request_id}/deny')
+def deny_postponement(request_id:int,user=Depends(auth.operator_user)):
+    return lifecycle.decide(request_id,user,False)
+
+@router.put('/client/tickets/{ticket_id}/rating')
+def rate_ticket(ticket_id:int,data:lifecycle.RatingInput,user=Depends(auth.client_user)):
+    return lifecycle.rate(ticket_id,data,user)
+
+@router.get('/client/notifications')
+@router.get('/operations/notifications')
+def inbox(limit:int=Query(25,ge=1,le=100),offset:int=Query(0,ge=0),user=Depends(auth.current_user)):
+    return lifecycle.inbox(user,limit,offset)
+
+@router.post('/notifications/{notification_id}/read')
+def read_notification(notification_id:int,user=Depends(auth.current_user)):
+    return lifecycle.read_notification(notification_id,user)

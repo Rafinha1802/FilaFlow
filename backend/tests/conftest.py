@@ -10,7 +10,7 @@ from psycopg.conninfo import make_conninfo
 
 @pytest.fixture
 def v2db(monkeypatch):
-    env_path = os.getenv('FILAFLOW_TEST_ENV', 'C:/Users/Sertoriel/Documents/GitHub/FilaFlow/backend/.env')
+    env_path = os.getenv('FILAFLOW_TEST_ENV', str(Path(__file__).parents[1] / '.env'))
     settings = dotenv_values(env_path) if Path(env_path).exists() else {}
     url = os.getenv('TEST_DATABASE_URL') or settings.get('TEST_DATABASE_URL') or settings.get('DATABASE_URL')
     if not url:

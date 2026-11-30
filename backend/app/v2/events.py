@@ -15,8 +15,21 @@ def record(conn,ticket,actor,event_type):
     # A short commit-order gate prevents a poll cursor skipping a delayed lower ID.
     # Always acquire after the domain locks; no subsequent domain locks are allowed.
     conn.execute('SELECT pg_advisory_xact_lock(748219031)')
-    conn.execute('INSERT INTO event_outbox(account_id,unit_id,queue_id,ticket_id,event_type) VALUES (%s,%s,%s,%s,%s)',
-                 (ticket.get('client_account_id'),ticket['unit_id'],ticket['queue_id'],ticket['id'],event_type))
+    event=conn.execute('INSERT INTO event_outbox(account_id,unit_id,queue_id,ticket_id,event_type) VALUES (%s,%s,%s,%s,%s) RETURNING id',
+                 (ticket.get('client_account_id'),ticket['unit_id'],ticket['queue_id'],ticket['id'],event_type)).fetchone()
+    if conn.execute("SELECT to_regclass('notifications') AS relation").fetchone()['relation']:
+        recipients=set()
+        if ticket.get('client_account_id'):
+            recipients.add(ticket['client_account_id'])
+        if event_type=='POSTPONEMENT_REQUESTED':
+            recipients.update(row['account_id'] for row in conn.execute("SELECT account_id FROM unit_memberships WHERE unit_id=%s AND role IN ('admin','reception') "
+                'UNION SELECT account_id FROM company_memberships WHERE company_id=%s',(ticket['unit_id'],ticket['company_id'])).fetchall())
+        title={'TICKET_CALLED':'Sua senha foi chamada','TICKET_CONFIRMED':'Chegada confirmada','TICKET_FINISHED':'Atendimento concluído',
+               'TICKET_CANCELLED':'Senha cancelada','POSTPONEMENT_REQUESTED':'Novo pedido de adiamento','POSTPONEMENT_APPROVED':'Adiamento aprovado',
+               'POSTPONEMENT_DENIED':'Adiamento não aprovado'}.get(event_type,'Sua senha foi atualizada')
+        for recipient in sorted(recipients):
+            conn.execute('INSERT INTO notifications(account_id,ticket_id,unit_id,event_id,kind,title,message) VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING',
+                (recipient,ticket['id'],ticket['unit_id'],event['id'],event_type,title,'Consulte o estado atual da senha no aplicativo.'))
     conn.execute("SELECT pg_notify('temfyla_events',%s)",(ticket['queue_id'],))
 
 
