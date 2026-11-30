@@ -12,6 +12,9 @@ def record(conn,ticket,actor,event_type):
     conn.execute('UPDATE queues SET version=version+1 WHERE id=%s',(ticket['queue_id'],))
     conn.execute('INSERT INTO ticket_events(ticket_id,actor_id,event_type) VALUES (%s,%s,%s)',
                  (ticket['id'],actor,event_type))
+    if conn.execute("SELECT to_regclass('forecast_snapshots') AS relation").fetchone()['relation']:
+        from app.services.forecast import refresh_forecasts_after_mutation
+        refresh_forecasts_after_mutation(conn,ticket['queue_id'],event_type,ticket['id'])
     # A short commit-order gate prevents a poll cursor skipping a delayed lower ID.
     # Always acquire after the domain locks; no subsequent domain locks are allowed.
     conn.execute('SELECT pg_advisory_xact_lock(748219031)')
@@ -76,7 +79,7 @@ async def socket_events(socket:WebSocket):
                 await socket.send_json({'type':'pong'})
             except TimeoutError:
                 pass
-    except HTTPException:
-        await socket.close(code=1008)
+    except HTTPException as error:
+        await socket.close(code=1008 if error.status_code in (401,403) else 1011)
     except (WebSocketDisconnect,RuntimeError,OSError,TimeoutError,ValueError,AttributeError):
         pass

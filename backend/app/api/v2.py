@@ -193,3 +193,11 @@ def inbox(limit:int=Query(25,ge=1,le=100),offset:int=Query(0,ge=0),user=Depends(
 @router.post('/notifications/{notification_id}/read')
 def read_notification(notification_id:int,user=Depends(auth.current_user)):
     return lifecycle.read_notification(notification_id,user)
+
+
+@router.get('/client/forecasts')
+def forecasts(user=Depends(auth.client_user)):
+    from app.services.forecast import build_forecasts
+    from app.v2.common import database
+    with database() as conn:
+        return build_forecasts(conn,user['id'])
