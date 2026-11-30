@@ -119,3 +119,19 @@ uso. Os componentes demonstrativos preservados foram identificados em
 subpastas próprias. O build e os 69 testes JavaScript passaram. Em 24 de
 novembro de 2026, o responsável aprovou o roteiro manual na DEVFrontEnd.
 O próximo passo é reunir as etapas 5 e 6 e validar o conjunto na Homolog.
+
+## Planejamento do update de jornadas e previsão
+
+Em 30 de novembro de 2026, a revisão confirmou que a integração anterior
+já estava publicada na Homolog em 33bc734. A nova rodada se concentra em
+cadastros, acesso por unidade, experiência do cliente, previsão e capacidade
+de execução. O [histórico do planejamento](planejamento-update-jornadas-e-previsao.md)
+registra a análise e as decisões confirmadas. O plano permanece em revisão;
+nenhuma implementação funcional deste update foi iniciada.
+
+## Início da implementação dos checkpoints 7 a 12
+
+O responsável aprovou a execução integral e os commits por checkpoint após
+testes automatizados, concentrando os testes físicos no final. O
+[registro de execução](execucao-update-jornadas.md) acompanha entregas
+concluídas, evidências e pendências, sem antecipar o aceite manual.
