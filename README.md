@@ -12,21 +12,24 @@
 
 | Área | O que você encontra | Estado atual |
 | --- | --- | --- |
-| Site · `/` | Segmentos, simulador, celular interativo e planos | Apresentação do produto |
-| Cliente · `/app` | Explorar, QR, pré-check-in, múltiplas filas e notificações | Demonstração local |
-| Empresa · `/empresa/login` | Login explícito, emissão comum ou prioritária, consulta e chamada | Operação integrada ao FastAPI |
-| Painel · `/empresa/dashboard` | Operação, totem, equipe, perfil e métricas | Fila empresarial integrada; recursos auxiliares incluem demonstrações |
-| Recepção · `/empresa/recepcao` | Triagem e autorização de convênio | Demonstração sem confirmação no servidor |
-| Profissional · `/profissional` | Consultório, cronômetro, perfil e configuração de turnos | Demonstração local |
-| Checkout · `/checkout` | Starter, Profissional e Enterprise, mensal ou anual, com PIX, cartão e boleto | Simulação de contratação; use dados fictícios |
+| Site · `/` | Segmentos e prévia interativa | Apresentação; prévia ilustrativa |
+| Cliente · `/app` | Cadastro, código/QR, senhas, histórico, estrelas e avisos | API e PostgreSQL reais no laboratório |
+| Plataforma · `/plataforma` | Provisionamento restrito de empresas e responsáveis | Convites pessoais de uso único |
+| Gestão · `/empresa/gestao` | Unidades, serviços, equipe e permissões | Gestão real por empresa/unidade |
+| Painel/recepção · `/empresa/dashboard` | Emissão por e-mail, confirmação, prioridade e adiamento | Operação persistida e atualizações ao vivo |
+| Profissional · `/profissional` | Fila especializada compartilhada e conclusão do próprio atendimento | Um ativo por pessoa, vários profissionais por serviço |
+| Telão · `/empresa/totem` | Números chamados e profissionais | Sem nome dos clientes |
+| Checkout · `/checkout` | Orientação para acesso por convite | Contratação retirada do protótipo |
 
 ## ⚡ Da emissão à chamada
 
-O FastAPI valida a sessão empresarial e confirma as operações de fila. O painel consulta a fila após receber eventos por WebSocket. Com PostgreSQL configurado, as senhas e o encerramento persistem após reiniciar a API. Cliente e profissional ainda não acompanham a mesma senha do painel. Cadastro empresarial, cobrança e previsão de espera são capacidades planejadas.
+A mesma senha passa do pedido do cliente à confirmação da recepção, chamada e conclusão profissional. Contas, empresas, unidades, habilitações e estados persistem no PostgreSQL. Avisos são internos ao app e recuperados ao reabrir. A previsão distingue duração configurada, histórico e CatBoost experimental; seu treino sintético não demonstra precisão real.
+
+O update está nas branches de desenvolvimento, com aceite manual pendente. Comece pelo [manual consolidado de validação](docs/desenvolvimento/manual-validacao-update.md) e veja as [evidências visuais](docs/evidencias/update/README.md). Homolog e main só receberão esta entrega após a validação combinada.
 
 ## 🛠️ Rode o projeto
 
-Na raiz, instale as dependências com `npm ci`. Para explorar apenas a interface, use `npm run dev`. Para testar a fila empresarial, configure o Python e a conta fictícia seguindo o [guia Windows](docs/desenvolvimento/ambiente-local.md) e execute `.iniciar_tudo.bat`. O frontend abre em `http://localhost:5174/`. Use `npm run build` para gerar `dist/`.
+Na raiz, instale as dependências com `npm ci`. Para este update, o [manual](docs/desenvolvimento/manual-validacao-update.md) inicia os checkouts DEV juntos, PostgreSQL e Mailpit isolados, sem alterar o banco anterior. O frontend abre em `http://localhost:5174/`. Use `npm run build` para gerar `dist/`. O [guia Windows anterior](docs/desenvolvimento/ambiente-local.md) continua como referência da jornada legada.
 
 O [README do backend](backend/README.md) apresenta a API e os contratos implementados. O [guia do desenvolvedor](docs/desenvolvimento/README.md) explica como atualizar as docs.
 
@@ -38,4 +41,4 @@ O [README do backend](backend/README.md) apresenta a API e os contratos implemen
 | Profissional | R$ 189 | R$ 149 | Clínicas e equipes |
 | Enterprise | R$ 499 | R$ 399 | Redes e operações multiunidade |
 
-Os valores descrevem a demonstração comercial. Veja a [visão de produto](docs/produto/visao-e-modelo-de-negocio.md) para o escopo de validação.
+Os valores preservam a proposta comercial histórica. Planos e cobrança ficam fora das jornadas ativas deste protótipo. Veja a [visão de produto](docs/produto/visao-e-modelo-de-negocio.md) para o escopo de validação.

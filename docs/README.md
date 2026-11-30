@@ -11,3 +11,5 @@
 - [Update aprovado: jornadas e previsão](desenvolvimento/plano-update-jornadas-e-previsao.md)
 
 - [Execução dos checkpoints do update](historico/execucao-update-jornadas.md)
+- [Manual de validação do update](desenvolvimento/manual-validacao-update.md)
+- [Evidências visuais automatizadas](evidencias/update/README.md)

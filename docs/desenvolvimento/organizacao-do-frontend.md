@@ -1,5 +1,11 @@
 # Organização do frontend
 
+No update 7–12, as entradas operacionais usam OperationsPage, ClientAppPage,
+CompanyManagementPage e PlatformPage. Os componentes preservados da jornada
+anterior não são a fonte de estado das novas telas. v2Api/useV2Session
+tratam contexto; useV2Data e v2Events sincronizam a fonte oficial. Consulte o
+[manual do update](manual-validacao-update.md) para as rotas ativas e testes.
+
 ## Estrutura introduzida nos checkpoints 6.1 e 6.2
 
 A SPA continua na raiz do monorepo e o backend permanece em backend/.
