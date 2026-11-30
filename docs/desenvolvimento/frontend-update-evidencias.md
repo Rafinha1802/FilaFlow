@@ -30,3 +30,10 @@ Tokens de ativação não são retornados pelas APIs públicas nem exibidos na U
 
 O aceite físico de câmera, zoom, leitores de tela e aparelhos permanece
 para o roteiro manual final; os testes automáticos não o substituem.
+
+## Checkpoint 7.4
+
+Cadastro de cliente, confirmação de e-mail, convite de uso único, recuperação
+e perfil utilizam API v2 e e-mails reais do Mailpit. Dois cenários Playwright
+passaram, incluindo recarga da sessão e reutilização de convite rejeitada.
+A validação automatizada complementa os 74 testes JavaScript e o build.
