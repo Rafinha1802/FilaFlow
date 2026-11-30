@@ -3,3 +3,6 @@ dist
 .DS_Store
 
 /.env
+/playwright-report/
+/test-results/
+/.e2e/

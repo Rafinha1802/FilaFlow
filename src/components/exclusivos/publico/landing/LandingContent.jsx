@@ -229,12 +229,12 @@ export default function LandingContent({
           {/* Actions */}
           <div className="ff-hero-actions">
             <button className="btn-primary btn-hero-glow" onClick={onOpenSignup}>
-              <span>Cadastrar Minha Empresa</span>
+              <span>Acessar Minha Empresa</span>
               <ArrowRight size={16} />
             </button>
 
             <button className="btn-outline-purple btn-hero-secondary" onClick={onOpenPricing}>
-              <span>Ver Planos de Assinatura</span>
+              <span>Conhecer o Aplicativo de Assinatura</span>
             </button>
           </div>
 
@@ -855,12 +855,12 @@ export default function LandingContent({
 
           <div className="ff-cta-buttons">
             <button className="btn-cta-white" onClick={onOpenSignup}>
-              <span>Cadastrar Empresa Agora</span>
+              <span>Acessar Empresa</span>
               <ArrowRight size={16} />
             </button>
 
             <button className="btn-cta-ghost" onClick={onOpenPricing}>
-              <span>Ver Planos e Preços</span>
+              <span>Conhecer o Aplicativo e Preços</span>
             </button>
           </div>
         </div>
@@ -874,8 +874,8 @@ export default function LandingContent({
           </div>
 
           <div className="ff-footer-nav">
-            <button onClick={onOpenPricing}>Planos & Preços</button>
-            <button onClick={onOpenSignup}>Cadastrar Empresa</button>
+            <button onClick={onOpenPricing}>Área do Cliente</button>
+            <button onClick={onOpenSignup}>Acessar Empresa</button>
             <button onClick={onOpenLogin}>Acessar Painel</button>
           </div>
 

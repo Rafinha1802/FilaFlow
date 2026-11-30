@@ -27,6 +27,7 @@ export default function LandingPage({
       onOpenSignup={handleOpenCompanySignup}
       onOpenDashboard={handleOpenDashboard}
       onOpenPricing={onOpenPricing}
+      onOpenClient={() => navigate('/app')}
       onOpenProfessional={() => handleOpenProfessional()}
       onLogout={handleLogout}
     />

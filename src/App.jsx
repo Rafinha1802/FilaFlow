@@ -3,14 +3,14 @@ import { useAppRouter } from './router/useAppRouter';
 import { useCompanySession } from './hooks/useCompanySession';
 import { useLandingDemo } from './hooks/useLandingDemo';
 import LandingPage from './pages/publico/landing/LandingPage';
-import CheckoutPage from './pages/publico/checkout/CheckoutPage';
 import ClientAppPage from './pages/cliente/app/ClientAppPage';
 import CompanyDashboardPage from './pages/empresa/painel/CompanyDashboardPage';
 import ProfessionalWorkspacePage from './pages/profissional/consultorio/ProfessionalWorkspacePage';
-import PricingModal from './components/exclusivos/publico/checkout/PricingModal';
 import NotificationBanner from './components/compartilhados/NotificationBanner';
 import { getPendingCompanyRegistration } from './services/authService';
 import { fetchQueues } from './services/api';
+import CompanyManagementPage from './pages/empresa/gestao/CompanyManagementPage';
+import PlatformPage from './pages/plataforma/PlatformPage';
 
 export default function App() {
   const { currentPath, navigate, isAppRoute, isCompanyRoute, isCheckoutRoute,
@@ -87,7 +87,7 @@ export default function App() {
   }, []);
 
 
-  const handleOpenCompanySignup = () => alert('O cadastro de empresas ainda não está disponível.');
+  const handleOpenCompanySignup = () => navigate('/empresa/gestao');
   const handleOpenDashboard = () => navigate(session.isAuthenticated ? '/empresa/dashboard' : '/empresa/login');
   const handleOpenProfessional = () => navigate('/profissional');
   const handleLogout = () => {
@@ -98,25 +98,18 @@ export default function App() {
 
   return (
     <div className="ff-app-root">
+      {currentPath.startsWith('/plataforma') ? <PlatformPage navigate={navigate} /> : currentPath === '/empresa/gestao' ? <CompanyManagementPage navigate={navigate} /> : <>
       <NotificationBanner message={callAlertMessage} onDismiss={() => setCallAlertMessage(null)} compact={isAppRoute} />
-      {isSiteRoute && <LandingPage demo={demo} session={session} navigate={navigate} playChime={playChime}
-        onOpenPricing={() => setIsPricingOpen(true)} handleOpenCompanySignup={handleOpenCompanySignup}
+      {isSiteRoute && !['/ativar', '/recuperar', '/verify', '/reset', '/invite'].includes(currentPath) && <LandingPage demo={demo} session={session} navigate={navigate} playChime={playChime}
+        onOpenPricing={() => navigate('/app')} handleOpenCompanySignup={handleOpenCompanySignup}
         handleOpenDashboard={handleOpenDashboard} handleOpenProfessional={handleOpenProfessional} handleLogout={handleLogout} />}
-      {isAppRoute && <ClientAppPage onGoToLanding={() => navigate('/')} />}
+      {(isAppRoute || ['/ativar', '/recuperar', '/verify', '/reset', '/invite'].includes(currentPath)) && <ClientAppPage currentPath={({ '/ativar': '/app/convite', '/recuperar': '/app/redefinir', '/verify': '/app/verificar', '/reset': '/app/redefinir', '/invite': '/app/convite' })[currentPath] || currentPath} navigate={navigate} onGoToLanding={() => navigate('/')} />}
       {isCompanyRoute && <CompanyDashboardPage currentPath={currentPath} navigate={navigate} session={session}
         businessData={businessData} onUpdateBusinessData={(data) => { if (data) setBusinessData(data); }}
         onNotify={showToast} onReportDelay={demo.handleReportDelay} onLogout={handleLogout} onGoToSignup={handleOpenCompanySignup} />}
       {isProfessionalRoute && <ProfessionalWorkspacePage onGoToSite={() => navigate('/')} onGoToClient={() => navigate('/app')} />}
-      {isCheckoutRoute && <CheckoutPage initialPlanName={checkoutPlan} initialBillingCycle={checkoutCycle}
-        pendingRegistrationData={pendingRegistrationData} onGoBack={() => navigate('/')}
-        onBusinessDataChange={setBusinessData} onRegistrationConsumed={() => setPendingRegistrationData(null)}
-        onComplete={() => navigate('/empresa/dashboard')} onPlayChime={playChime} onNotify={showToast} />}
-      <PricingModal isOpen={isPricingOpen} onClose={() => setIsPricingOpen(false)} onSelectPlan={(plan, cycle = 'monthly') => {
-        setIsPricingOpen(false);
-        setCheckoutPlan(plan.name);
-        setCheckoutCycle(cycle);
-        navigate('/checkout');
-      }} />
+      {isCheckoutRoute && <main className="client-checkin-page"><div className="client-checkin-container"><h1>TemFyla</h1><p>O acesso à empresa é enviado por convite. A contratação não faz parte deste protótipo.</p><button className="btn-primary" onClick={() => navigate('/')}>Voltar ao site</button></div></main>}
+      </>}
     </div>
   );
 }
