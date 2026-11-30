@@ -8,6 +8,7 @@ from app.core.config import get_database_url
 from app.core.database import open_pool, close_pool
 from app.services.mail_delivery import deliver_mail_batch
 from app.api.v2 import router as v2_router
+from app.v2.events import router as v2_events_router
 
 from app.api.auth import router as auth_router
 from app.api.precheckins import router as precheckins_router
@@ -40,6 +41,7 @@ async def lifespan(app):
 
 app = FastAPI(title="FilaFlow API",lifespan=lifespan)
 app.include_router(v2_router)
+app.include_router(v2_events_router)
 
 # Inclui as rotas de filas para que o servidor possa receber suas requisições.
 app.include_router(precheckins_router)

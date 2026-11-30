@@ -118,8 +118,19 @@ def create_email_token(conn,purpose,recipient,*,account_id=None,name='',company_
                  (recipient,'TemFyla: confirme seu acesso',url))
 
 
-def register(data: Registration):
+def rate_limit(kind,key,maximum=10):
+    with database() as conn:
+        attempt=conn.execute("INSERT INTO auth_attempts(key) VALUES (%s) ON CONFLICT(key) DO UPDATE SET "
+            "attempts=CASE WHEN auth_attempts.period < now()-interval '1 minute' THEN 1 ELSE auth_attempts.attempts+1 END,"
+            "period=CASE WHEN auth_attempts.period < now()-interval '1 minute' THEN now() ELSE auth_attempts.period END RETURNING attempts",
+            (digest(kind+':'+key),)).fetchone()
+    if attempt['attempts']>maximum:
+        raise HTTPException(429,'Aguarde antes de tentar novamente.')
+
+
+def register(data: Registration,request: Request):
     address=email(data.email)
+    rate_limit('register',request.client.host if request.client else 'unknown',10)
     password_hash=password_hasher.hash(data.password.get_secret_value())
     with database() as conn:
         account=conn.execute('INSERT INTO accounts(id,email,name,password_hash) VALUES (%s,%s,%s,%s) '
@@ -127,6 +138,10 @@ def register(data: Registration):
         if account:
             conn.execute('INSERT INTO client_profiles(account_id,display_name) VALUES (%s,%s)',(account['id'],data.name))
             create_email_token(conn,'verify',address,account_id=account['id'])
+        else:
+            existing=conn.execute('SELECT id FROM accounts WHERE email=%s AND NOT is_active AND email_verified_at IS NULL',(address,)).fetchone()
+            if existing:
+                create_email_token(conn,'verify',address,account_id=existing['id'])
     return {'message':'Se o endereço estiver disponível, você receberá as instruções por e-mail.'}
 
 
@@ -172,7 +187,8 @@ def verify(data: TokenInput):
     return {'message':'E-mail confirmado. Entre com sua senha.'}
 
 
-def forgot(data: EmailInput):
+def forgot(data: EmailInput,request: Request):
+    rate_limit('forgot',request.client.host if request.client else 'unknown',10)
     with database() as conn:
         account=conn.execute('SELECT id,email FROM accounts WHERE email=%s AND is_active',(email(data.email),)).fetchone()
         if account:
@@ -198,7 +214,7 @@ def accept(data,credentials):
         account=conn.execute('SELECT * FROM accounts WHERE email=%s FOR UPDATE',(invitation['email'],)).fetchone()
         if account:
             if not user or user['id']!=account['id']:
-                raise HTTPException(401,'Entre na conta destinatária para aceitar este convite.')
+                raise HTTPException(401,'Confirme seu e-mail e entre na conta destinatária para aceitar este convite. Use recuperação de senha se necessário.')
         else:
             if not data.password:
                 raise HTTPException(422,'Defina uma senha para a nova conta.')

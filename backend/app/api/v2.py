@@ -1,6 +1,7 @@
 """Versioned HTTP boundary; permission checks remain server-side."""
-from fastapi import APIRouter,Depends,Request
+from fastapi import APIRouter,Depends,Request,Query
 from app.v2 import identity as auth, organizations as org
+from app.v2 import access,tickets,events
 
 router=APIRouter(prefix='/api/v2')
 
@@ -88,3 +89,54 @@ def patch_member(unit_id:str,account_id:str,data:org.MemberPatch,user=Depends(au
 @router.delete('/units/{unit_id}/members/{account_id}')
 def delete_member(unit_id:str,account_id:str,user=Depends(auth.operator_user)):
     return org.update_member(unit_id,account_id,None,user)
+
+
+@router.post('/units/{unit_id}/access-code')
+def access_code(unit_id:str,user=Depends(auth.operator_user)):
+    return access.issue(unit_id,user)
+
+
+@router.post('/entry/resolve')
+def resolve(data:access.CodeInput,user=Depends(auth.client_user)):
+    auth.rate_limit('entry',user['id'],40)
+    return access.resolve(data,user)
+
+
+@router.get('/client/services')
+def client_services(user=Depends(auth.client_user)):
+    return access.services(user)
+
+
+@router.get('/client/tickets')
+def client_tickets(user=Depends(auth.client_user),limit:int=Query(25,ge=1,le=100),offset:int=Query(0,ge=0),status:str | None=None):
+    return tickets.client_list(user,limit,offset,status)
+
+
+@router.post('/client/tickets',status_code=201)
+def client_ticket(data:tickets.ClientTicketInput,user=Depends(auth.client_user)):
+    return tickets.client_create(data,user)
+
+
+@router.get('/operations/units')
+def operation_units(user=Depends(auth.operator_user)):
+    return tickets.operations_units(user)
+
+
+@router.get('/operations/state')
+def operation_state(service_id:str,user=Depends(auth.operator_user)):
+    return tickets.state(service_id,user)
+
+
+@router.post('/operations/tickets',status_code=201)
+def manual_ticket(data:tickets.ManualInput,user=Depends(auth.operator_user)):
+    return tickets.manual_create(data,user)
+
+
+@router.post('/operations/tickets/{ticket_id}/confirm')
+def confirm(ticket_id:int,data:tickets.Confirmation,user=Depends(auth.operator_user)):
+    return tickets.confirm(ticket_id,data,user)
+
+
+@router.get('/events')
+def read_events(after:int=Query(0,ge=0),user=Depends(auth.current_user)):
+    return events.read_events(user,after)

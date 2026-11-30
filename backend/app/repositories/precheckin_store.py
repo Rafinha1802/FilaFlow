@@ -26,6 +26,8 @@ def require_client(conn, account_id: str):
 
 def create(url: str, data: PrecheckinRequest, account_id: str) -> PrecheckinTicket:
     with connection(url) as conn:
+        if conn.execute("SELECT to_regclass('client_unit_access') AS relation").fetchone()['relation']:
+            raise HTTPException(409, 'Use /api/v2: entrada por credencial da unidade é obrigatória.')
         profile = require_client(conn, account_id)
         lock_queue(conn, data.queue_id)
         queue = conn.execute("""

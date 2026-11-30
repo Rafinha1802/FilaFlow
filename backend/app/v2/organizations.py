@@ -10,6 +10,7 @@ from app.v2.common import database, email, uid, require_company, require_unit
 class CompanyInput(Input):
     name: str=Field(min_length=2,max_length=150)
     document: str | None=Field(default=None,max_length=32)
+    document_type: Literal['cpf','cnpj'] | None=None
     owner_name: str=Field(min_length=2,max_length=150)
     owner_email: str
     owner_document: str | None=Field(default=None,max_length=32)
@@ -68,9 +69,14 @@ def companies():
 
 def provision(data):
     address=email(data.owner_email)
+    from app.v2.documents import validate_document
+    if bool(data.document)!=bool(data.document_type):
+        raise HTTPException(422,'Informe tipo e número do documento juntos.')
+    document=validate_document(data.document,data.document_type) if data.document else None
+    owner_document=validate_document(data.owner_document,'cpf') if data.owner_document else None
     with database() as conn:
-        company=conn.execute('INSERT INTO companies(id,name,document,owner_document) VALUES (%s,%s,%s,%s) RETURNING *',
-                             (uid(),data.name,data.document,data.owner_document)).fetchone()
+        company=conn.execute('INSERT INTO companies(id,name,document,owner_document,document_type) VALUES (%s,%s,%s,%s,%s) RETURNING *',
+                             (uid(),data.name,document,owner_document,data.document_type)).fetchone()
         create_email_token(conn,'invitation',address,name=data.owner_name,company_id=company['id'],role='owner')
         return company
 
