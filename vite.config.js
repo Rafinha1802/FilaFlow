@@ -9,6 +9,7 @@ export default defineConfig({
     open: false,
     proxy: {
       '/api': {
+        ws: true,
         target: process.env.API_TARGET || 'http://127.0.0.1:8000',
         changeOrigin: true,
         secure: false

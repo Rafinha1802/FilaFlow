@@ -10,7 +10,12 @@ Essa instrução substitui a espera por aprovação manual antes de cada commit.
 | Checkpoint | Estado | Evidência |
 | --- | --- | --- |
 | 7.0 | Concluído automaticamente | Base 33bc734 alinhada; 71 testes Python/PostgreSQL, 69 JavaScript e build aprovados; runner de regressão criado. |
-| 7.1–12.3 | Pendentes | Implementação e verificações ainda não concluídas. |
+| 7.1–7.2 | Implementados na DEVBackEnd | Empresas, recursos, cadastro e convites; testes PostgreSQL registrados nos commits correspondentes. |
+| 7.3–7.4 | Concluídos automaticamente | Portais de gestão e contas reais; quatro cenários Playwright, 74 testes JavaScript e build. |
+| 8.1 | Implementado na DEVBackEnd | Código único por janela móvel de 24 horas e emissão idempotente. |
+| 8.2 | Concluído automaticamente | Código/QR, serviço e pedido no app; Playwright com API e PostgreSQL reais confirma a mesma senha pela recepção. Reconexão fecha o heartbeat anterior. |
+| 8.3 | Implementado na DEVBackEnd | Atendimento ativo por profissional; duas pessoas compartilham a fila. |
+| 8.4–12.3 | Em execução | Evidências serão acrescentadas conforme os testes de cada recorte terminarem. |
 
 Homolog e main permanecem no estado anterior. O aceite manual final está
 pendente e não deve ser confundido com a aprovação de implementação.
