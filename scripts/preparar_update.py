@@ -22,7 +22,7 @@ def local_config():
         content = (f'UPDATE_DB_PASSWORD={password}\n'
                    f'DATABASE_URL=postgresql://temfyla:{password}@127.0.0.1:5434/temfyla_update\n'
                    f'JWT_SECRET_KEY={secrets.token_urlsafe(48)}\n'
-                   'SMTP_HOST=127.0.0.1\nSMTP_PORT=1025\n'
+                   'APP_ENV=lab\nSMTP_HOST=127.0.0.1\nSMTP_PORT=1025\n'
                    'SMTP_FROM=noreply@temfyla.local\nPUBLIC_APP_URL=http://localhost:5174\n'
                    'PLATFORM_EMAIL=criador@example.invalid\n'
                    f'PLATFORM_PASSWORD={secrets.token_urlsafe(24)}\n')

@@ -3,7 +3,7 @@ catboost==1.2.8
 numpy==2.2.6
 pandas==2.3.3
 psycopg[binary]==3.2.13
-pytest==9.0.1
+pytest==9.1.1
 python-dotenv==1.2.1
 # Resolved transitive dependencies from the Python 3.11 laboratory environment.
 colorama==0.4.6

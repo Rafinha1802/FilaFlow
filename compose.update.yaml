@@ -20,5 +20,41 @@ services:
     ports:
       - "127.0.0.1:1025:1025"
       - "127.0.0.1:8025:8025"
+  api_linux:
+    profiles: ["linux"]
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - ./backend/.env.update
+    environment:
+      DATABASE_URL: postgresql://temfyla:${UPDATE_DB_PASSWORD}@db_update:5432/temfyla_update
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      APP_ENV: lab
+    ports:
+      - "127.0.0.1:8002:8000"
+    depends_on:
+      db_update:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+  worker_linux:
+    profiles: ["ml"]
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.ml
+    env_file:
+      - ./backend/.env.update
+    environment:
+      DATABASE_URL: postgresql://temfyla:${UPDATE_DB_PASSWORD}@db_update:5432/temfyla_update
+      ML_DATABASE_URL: postgresql://temfyla:${UPDATE_DB_PASSWORD}@db_update:5432/temfyla_update
+      APP_ENV: lab
+    volumes:
+      - update_models:/app/ml/artifacts
+    depends_on:
+      db_update:
+        condition: service_healthy
 volumes:
   update_postgres_data:
+  update_models:
