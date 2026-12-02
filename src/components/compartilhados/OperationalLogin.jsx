@@ -127,12 +127,12 @@ export default function OperationalLogin({
         </button>
 
         <div style={{ marginTop: 20, fontSize: 13, color: '#64748b', textAlign: 'center' }}>
-          Sua empresa ainda não usa o TemFyla?{' '}
+          O acesso à empresa é enviado por convite.{' '}
           <button
             onClick={onGoToSignup}
             style={{ color: '#7c3aed', fontWeight: 700, textDecoration: 'underline', background: 'none', border: 'none', cursor: 'pointer' }}
           >
-            Cadastrar Gratuitamente
+            Acessar gestão
           </button>
         </div>
         </>)}

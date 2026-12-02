@@ -1,0 +1,53 @@
+import { test, expect } from '@playwright/test';
+import { fixture, uniqueEmail, password, login, api, token } from './helpers';
+
+test('platform provisions an owner; owner manages real units and services', async ({ page, request }) => {
+  const platformEmail = uniqueEmail('platform');
+  const ownerEmail = uniqueEmail('owner');
+  fixture('platform', platformEmail);
+  await login(page, platformEmail);
+  await expect(page.getByRole('heading', { name: 'Provisionar empresa' })).toBeVisible();
+  await page.getByLabel('Nome da empresa', { exact: true }).fill('Empresa E2E');
+  await page.getByLabel('Documento da empresa', { exact: true }).fill('11222333000181');
+  await page.getByLabel('Nome do responsável', { exact: true }).fill('Responsável E2E');
+  await page.getByLabel('E-mail do responsável', { exact: true }).fill(ownerEmail);
+  await page.getByRole('button', { name: 'Criar empresa e enviar convite' }).click();
+  await expect(page.getByText('Empresa criada.')).toBeVisible();
+  await api(request, '/auth/invitations/accept', { token: fixture('mail', ownerEmail).token, password });
+  await login(page, ownerEmail, '/empresa/gestao');
+  await page.getByLabel('Nome da unidade', { exact: true }).fill('Unidade Centro');
+  await page.getByRole('button', { name: 'Criar unidade', exact: true }).click();
+  await expect(page.getByLabel('Unidade', { exact: true })).toContainText('Unidade Centro');
+  await page.getByLabel('Nome do serviço', { exact: true }).fill('Serviço E2E');
+  await page.getByRole('button', { name: 'Criar serviço', exact: true }).click();
+  await expect(page.getByLabel('Nome do serviço', { exact: true }).first()).toHaveValue('Serviço E2E');
+  const professional = uniqueEmail('professional');
+  await page.getByLabel('Nome completo', { exact: true }).fill('Profissional E2E');
+  await page.getByLabel('E-mail', { exact: true }).fill(professional);
+  await page.getByLabel('Permissão', { exact: true }).selectOption('professional');
+  await page.getByRole('checkbox', { name: 'Serviço E2E', exact: true }).check();
+  await page.getByRole('button', { name: 'Enviar convite', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Convite enviado');
+  await api(request, '/auth/invitations/accept', { token: fixture('mail', professional).token, password });
+  await page.reload();
+  const member = page.locator('article.tf-member').filter({ hasText: professional });
+  await member.getByRole('button', { name: 'Permissões', exact: true }).click();
+  await member.getByLabel('Permissão', { exact: true }).selectOption('reception');
+  await member.getByRole('button', { name: 'Salvar permissões', exact: true }).click();
+  await expect(member.getByText('Recepção', { exact: true })).toBeVisible();
+  await member.getByRole('button', { name: 'Revogar acesso', exact: true }).click();
+  await expect(page.locator('article.tf-member').filter({ hasText: professional })).toHaveCount(0);
+  const access = await token(request, ownerEmail, 'operator');
+  const management = await api(request, '/management', undefined, access, 'GET');
+  expect(management.units).toHaveLength(1);
+  expect(management.services[0].name).toBe('Serviço E2E');
+});
+
+test('client credentials cannot access platform provision controls', async ({ page, request }) => {
+  const email = uniqueEmail('client');
+  await api(request, '/auth/register', { name: 'Cliente E2E', email, password });
+  await api(request, '/auth/verify', { token: fixture('mail', email).token });
+  await login(page, email);
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Provisionar empresa' })).toHaveCount(0);
+});

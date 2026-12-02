@@ -1,5 +1,5 @@
-import React from 'react';
-import { Building2, Stethoscope } from 'lucide-react';
+import React, { useState } from 'react';
+import { Building2, Stethoscope, Menu, X, UserRound } from 'lucide-react';
 import BrandLogo from '../../../compartilhados/BrandLogo';
 
 export default function Navbar({
@@ -16,6 +16,7 @@ export default function Navbar({
   onOpenProfessional,
   onLogout
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const scrollToSection = (id) => {
     const el = document.getElementById(id);
     if (el) {
@@ -55,12 +56,14 @@ export default function Navbar({
             className="ff-nav-link"
             onClick={onOpenPricing}
           >
-            Planos
+            Aplicativo
           </button>
         </nav>
 
         {/* Header Actions */}
         <div className="ff-header-actions">
+          <button className="ff-client-cta" onClick={onOpenClient}><UserRound size={16} aria-hidden="true" />Área do cliente</button>
+          <button className="ff-mobile-menu-toggle" aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen} aria-controls="public-mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <button
               className="btn-ghost"
@@ -108,11 +111,11 @@ export default function Navbar({
             <button
               className="btn-primary"
               onClick={isAuthenticated ? onOpenDashboard : (onOpenSignup || onOpenDashboard)}
-              title={isAuthenticated ? `Painel Ativo: ${currentUser?.companyName || 'Empresa'}` : "Cadastrar sua empresa no TemFyla"}
+              title={isAuthenticated ? `Painel Ativo: ${currentUser?.companyName || 'Empresa'}` : "Acessar gestão da empresa"}
               style={{ background: '#7c3aed', padding: '8px 16px', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}
             >
               <Building2 size={15} />
-              <span>{isAuthenticated ? 'Painel da Empresa' : 'Cadastrar Empresa'}</span>
+              <span>{isAuthenticated ? 'Painel da Empresa' : 'Área da Empresa'}</span>
               <span style={{ 
                 width: 8, 
                 height: 8, 
@@ -125,6 +128,7 @@ export default function Navbar({
           </div>
         </div>
       </div>
+      {menuOpen && <nav id="public-mobile-menu" className="ff-public-mobile-menu" aria-label="Menu público"><button onClick={() => { setMenuOpen(false); onOpenClient(); }}>Área do cliente</button><button onClick={() => { setMenuOpen(false); onOpenProfessional(); }}>Área do profissional</button><button onClick={() => { setMenuOpen(false); (onOpenLogin || onOpenDashboard)(); }}>Área da empresa</button><button onClick={() => { setMenuOpen(false); scrollToSection('como-funciona'); }}>Como funciona</button></nav>}
     </header>
   );
 }

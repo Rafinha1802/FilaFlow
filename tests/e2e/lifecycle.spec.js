@@ -1,0 +1,32 @@
+import { test, expect } from '@playwright/test';
+import { api, login } from './helpers';
+import { scenario } from './scenario';
+
+test('client postpones with reception approval, finishes, rates and cancels a new ticket', async ({ page, request }) => {
+  const g = await scenario(request);
+  const ticket = await api(request, '/operations/tickets', { service_id: g.service.id, customer_email: g.customer, request_id: crypto.randomUUID() }, g.ownerToken);
+  await api(request, '/operations/tickets', { service_id: g.service.id, customer_name: 'Outra pessoa fictícia', request_id: crypto.randomUUID() }, g.ownerToken);
+  await login(page, g.customer, '/app/senhas');
+  await page.getByRole('button', { name: 'Pedir para ceder uma posição', exact: true }).click();
+  await expect(page.getByText('Solicitação enviada.', { exact: false })).toBeVisible();
+  let state = await api(request, `/operations/state?service_id=${g.service.id}`, undefined, g.ownerToken, 'GET');
+  const own = state.waiting.find((t) => t.id === ticket.id);
+  expect(own.position).toBe(1);
+  await api(request, `/operations/postponements/${own.postpone_request.id}/approve`, undefined, g.ownerToken);
+  await expect(page.getByText('2º lugar', { exact: true })).toBeVisible();
+  const call = await api(request, '/operations/next', { service_id: g.service.id }, g.professionals[0].token);
+  await api(request, `/operations/tickets/${call.called_ticket.id}/finish`, undefined, g.professionals[0].token);
+  const second = await api(request, '/operations/next', { service_id: g.service.id }, g.professionals[0].token);
+  expect(second.called_ticket.id).toBe(ticket.id);
+  await api(request, `/operations/tickets/${ticket.id}/finish`, undefined, g.professionals[0].token);
+  await page.getByRole('link', { name: 'Histórico', exact: true }).click();
+  await page.getByRole('button', { name: `5 estrelas para ${ticket.ticket_number}`, exact: true }).click();
+  await expect(page.getByText('Sua avaliação: 5 de 5 estrelas.', { exact: true })).toBeVisible();
+  const next = await api(request, '/operations/tickets', { service_id: g.service.id, customer_email: g.customer, request_id: crypto.randomUUID() }, g.ownerToken);
+  await page.getByRole('link', { name: 'Senhas', exact: true }).click();
+  await page.getByRole('button', { name: 'Cancelar senha', exact: true }).click();
+  await page.getByRole('button', { name: `Confirmar cancelamento de ${next.ticket_number}`, exact: true }).click();
+  await expect(page.getByText('Nenhuma senha por aqui', { exact: true })).toBeVisible();
+  state = await api(request, `/operations/state?service_id=${g.service.id}`, undefined, g.ownerToken, 'GET');
+  expect(state.waiting).toHaveLength(0);
+});
