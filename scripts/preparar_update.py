@@ -16,6 +16,16 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.env.update'
 
 
+def ensure_local_setting(path, name, value):
+    """Add a generated local setting without replacing existing secrets."""
+    content = path.read_text(encoding='utf-8') if path.exists() else ''
+    if not any(line.partition('=')[0].strip() == name for line in content.splitlines()):
+        with path.open('a', encoding='utf-8') as stream:
+            if content and not content.endswith(('\n', '\r')):
+                stream.write('\n')
+            stream.write(f'{name}={value}\n')
+
+
 def local_config():
     if not LOCAL.exists():
         password = secrets.token_urlsafe(32)
@@ -24,10 +34,12 @@ def local_config():
                    f'JWT_SECRET_KEY={secrets.token_urlsafe(48)}\n'
                    'APP_ENV=lab\nSMTP_HOST=127.0.0.1\nSMTP_PORT=1025\n'
                    'SMTP_FROM=noreply@temfyla.local\nPUBLIC_APP_URL=http://localhost:5174\n'
-                   'PLATFORM_EMAIL=criador@example.invalid\n'
-                   f'PLATFORM_PASSWORD={secrets.token_urlsafe(24)}\n')
+                   'PLATFORM_EMAIL=platform@temfyla.example.invalid\n'
+                   f'PLATFORM_PASSWORD={secrets.token_urlsafe(24)}\n'
+                   f'DEMO_ACCOUNTS_PASSWORD={secrets.token_urlsafe(24)}\n')
         with LOCAL.open('x', encoding='utf-8') as stream:
             stream.write(content)
+    ensure_local_setting(LOCAL, 'DEMO_ACCOUNTS_PASSWORD', secrets.token_urlsafe(24))
     config = dotenv_values(LOCAL)
     url = urlsplit(config.get('DATABASE_URL', ''))
     if url.hostname != '127.0.0.1' or url.port != 5434 or url.path != '/temfyla_update':
@@ -36,6 +48,8 @@ def local_config():
     if not backend_env.exists():
         with backend_env.open('x', encoding='utf-8') as stream:
             stream.write(LOCAL.read_text(encoding='utf-8'))
+    else:
+        ensure_local_setting(backend_env, 'DEMO_ACCOUNTS_PASSWORD', config['DEMO_ACCOUNTS_PASSWORD'])
     return config
 
 
@@ -77,11 +91,25 @@ def platform(config):
     print('Conta de plataforma criada. Consulte as credenciais no arquivo local privado .env.update.')
 
 
+def reset_lab(config):
+    sys.path.insert(0, str(ROOT / 'backend'))
+    from app.v2.demo_seed import require_update_lab, reset_lab_data, seed_demo
+    require_update_lab(config.get('DATABASE_URL'))
+    with psycopg.connect(config['DATABASE_URL'], connect_timeout=5) as conn:
+        reset_lab_data(conn, config['DATABASE_URL'])
+        seed_demo(conn, platform_email=config['PLATFORM_EMAIL'],
+                  platform_password=config['PLATFORM_PASSWORD'],
+                  demo_password=config['DEMO_ACCOUNTS_PASSWORD'])
+    print('Laboratório limpo e repopulado com 12 contas fictícias persistentes.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--start', action='store_true')
     parser.add_argument('--migrate', action='store_true')
     parser.add_argument('--platform', action='store_true')
+    parser.add_argument('--reset-lab', action='store_true',
+                        help='Limpa todos os dados de temfyla_update e restaura as 12 contas fictícias.')
     parser.add_argument('--through', type=int, help='Última migração a aplicar; omitir aplica todas.')
     args = parser.parse_args()
     config = local_config()
@@ -92,6 +120,8 @@ def main():
         migrate(config, args.through)
     if args.platform:
         platform(config)
+    if args.reset_lab:
+        reset_lab(config)
     print('Configuração privada preparada. API: porta 8001; frontend: 5174; e-mails: http://localhost:8025.')
 
 
