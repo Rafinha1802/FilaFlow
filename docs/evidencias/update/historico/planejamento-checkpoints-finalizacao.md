@@ -1,0 +1,25 @@
+# Registro do update final e preparação de Homolog
+
+## Escopo aprovado
+
+Depois da validação do update de jornadas, a revisão da página pública mostrou que vários atalhos apontavam para o portal do cliente, inclusive ações relacionadas a preços ou assinatura que não fazem parte do protótipo operacional. Também foi identificada a acumulação de registros E2E no PostgreSQL separado. O responsável aprovou cinco checkpoints antes da rodada final de testes físicos, mantendo as alterações nas branches `DEVBackEnd` e `DEVFrontEnd` até a integração em `Homolog`.
+
+As decisões confirmadas são: manter doze identidades fictícias persistentes — um criador de plataforma, um responsável pela Clínica Vida, duas pessoas de recepção e dois profissionais em cada uma das unidades Centro e Norte, além de dois clientes —; adotar endereços de e-mail demonstrativos novos e coerentes; e trocar o rótulo ambíguo “Entrar” por “Acesso da equipe”. O protótipo não receberá nomes, credenciais ou documentos de pessoas reais.
+
+Antes da implementação, as pontas atuais das branches de desenvolvimento foram reunidas em `DEVsBACKUP` e publicadas como ponto de restauração. `Homolog` e `main` não foram alteradas nesta preparação.
+
+## Checkpoint 1 — inventário demonstrativo
+
+Na `DEVBackEnd`, foi criado um seed idempotente para a Clínica Vida fictícia, com duas unidades, um serviço/fila por unidade e recursos para os profissionais. O reset só aceita `temfyla_update` em `127.0.0.1:5434`, conserva a tabela de migrações e repõe as doze contas. Senhas são lidas dos arquivos locais ignorados e não são impressas.
+
+Os sete testes focados de inventário e isolamento passaram. O script não foi executado contra o PostgreSQL ativo nesta etapa; o reset permanece reservado ao laboratório.
+
+## Checkpoint 2 — ciclo de vida dos dados E2E
+
+Na `DEVFrontEnd`, a suíte Playwright passa a pedir uma reinicialização controlada do laboratório antes do primeiro cenário e depois do último. Essa rotina trunca apenas tabelas de aplicação no banco de teste permitido e recria o inventário demonstrativo; assim, resultados parciais de uma execução interrompida são removidos na execução seguinte, e dados dos testes não permanecem após a conclusão normal da suíte.
+
+O helper agora valida host local, porta 5434 e nome `temfyla_update`. A rotina também falha de forma explícita se Python, ambiente ou backend esperado não estiverem disponíveis. Nenhum registro de banco foi apagado nesta etapa.
+
+## Aprovação e evidências
+
+O responsável decidiu executar os testes automatizados e registrar um commit ao fim de cada checkpoint, concentrando a validação física no fim da rodada. Os commits técnicos ficam nas branches correspondentes; somente após concluídos e validados serão integrados em `Homolog`. A aceitação manual continua pertencendo ao responsável e não será indicada como concluída por evidências de build ou Playwright.

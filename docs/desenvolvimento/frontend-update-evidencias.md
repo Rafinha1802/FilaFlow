@@ -23,9 +23,10 @@ até o roteiro consolidado ao final do update.
 
 Execução E2E: configurar `E2E_BACKEND_DIR` para o diretório backend do
 checkout auxiliar e `E2E_ENV_FILE` para seu `.env.update`, então executar
-`npm run test:e2e`. O helper recusa banco diferente de `temfyla_update` na
-porta 5434, cria contas fictícias únicas e nunca apaga o schema público.
-O helper usa o transportador SMTP real e lê o e-mail recebido no Mailpit.
+`npm run test:e2e`. A suíte recusa banco diferente de `temfyla_update` em
+`127.0.0.1:5434`, limpa os registros do laboratório antes e depois da execução
+e restaura as doze contas demonstrativas. O helper usa o transportador SMTP
+real e lê o e-mail recebido no Mailpit. Não execute essa rotina em outro banco.
 Tokens de ativação não são retornados pelas APIs públicas nem exibidos na UI.
 
 O aceite físico de câmera, zoom, leitores de tela e aparelhos permanece

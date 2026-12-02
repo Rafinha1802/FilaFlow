@@ -6,6 +6,8 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   fullyParallel: false,
   workers: 1,
+  globalSetup: './tests/e2e/global-setup.js',
+  globalTeardown: './tests/e2e/global-teardown.js',
   use: { baseURL: process.env.E2E_APP_URL || 'http://127.0.0.1:5174', trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   reporter: [['list']],
   webServer: {

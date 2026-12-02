@@ -7,7 +7,6 @@ import sys
 import time
 from urllib.parse import parse_qs, urlsplit, urlencode
 from urllib.request import urlopen
-from uuid import uuid4
 
 from dotenv import dotenv_values
 import psycopg
@@ -15,22 +14,39 @@ import psycopg
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('action', choices=['platform', 'mail'])
-    parser.add_argument('email')
+    parser.add_argument('action', choices=['platform', 'mail', 'reset'])
+    parser.add_argument('email', nargs='?')
     parser.add_argument('--password')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     env_path = Path(os.environ.get('E2E_ENV_FILE', root / 'backend' / '.env.update'))
     config = dotenv_values(env_path)
     url = config.get('DATABASE_URL')
-    if not url or urlsplit(url).path != '/temfyla_update' or urlsplit(url).port != 5434:
+    parsed_url = urlsplit(url or '')
+    if (parsed_url.scheme not in {'postgres', 'postgresql'}
+            or parsed_url.hostname not in {'127.0.0.1', 'localhost'}
+            or parsed_url.path != '/temfyla_update' or parsed_url.port != 5434):
         raise SystemExit('E2E requires the isolated update database on port 5434.')
-    backend_dir = Path(os.environ['E2E_BACKEND_DIR'])
+    backend_dir = Path(os.environ.get('E2E_BACKEND_DIR', root / 'backend')).resolve()
+    if not (backend_dir / 'app').is_dir():
+        raise SystemExit('E2E_BACKEND_DIR deve apontar para a pasta backend que contém app/.')
     sys.path.insert(0, str(backend_dir))
     os.environ.update({key: value for key, value in config.items() if value is not None})
     from app.services.auth import password_hasher
+    if args.action == 'reset':
+        from app.v2.demo_seed import reset_lab_data, seed_demo
+        with psycopg.connect(url) as conn:
+            reset_lab_data(conn, url)
+            seed_demo(conn, platform_email=config['PLATFORM_EMAIL'],
+                      platform_password=config['PLATFORM_PASSWORD'],
+                      demo_password=config['DEMO_ACCOUNTS_PASSWORD'])
+        print(json.dumps({'reset': True, 'persistent_demo_accounts': 12}))
+        return
+    if not args.email:
+        parser.error('email is required for platform and mail actions')
     with psycopg.connect(url) as conn:
         if args.action == 'platform':
+            from uuid import uuid4
             account_id = str(uuid4())
             conn.execute('INSERT INTO accounts(id,email,name,password_hash,is_active,email_verified_at,is_platform) '
                 'VALUES (%s,%s,%s,%s,true,now(),true)',
