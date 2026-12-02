@@ -1,6 +1,7 @@
 import pytest
 
 from app.v2.demo_seed import build_demo_accounts, require_update_lab
+from app.v2 import demo_seed
 
 
 def test_demo_inventory_has_twelve_unique_fictional_accounts():
@@ -34,3 +35,51 @@ def test_lab_reset_accepts_only_the_update_database(url):
 def test_lab_reset_refuses_other_databases(url):
     with pytest.raises(ValueError):
         require_update_lab(url)
+
+
+class _Result:
+    def __init__(self, row=None):
+        self.row = row
+
+    def fetchone(self):
+        return self.row
+
+
+class _SeedConnection:
+    def __init__(self):
+        self.calls = []
+
+    def execute(self, query, params=None):
+        query = str(query)
+        self.calls.append((query, params))
+        if query.startswith('SELECT id,is_platform FROM accounts'):
+            return _Result(('platform-existing', True))
+        if query.startswith('SELECT id FROM resources'):
+            return _Result((f'resource:{params[0]}',))
+        return _Result()
+
+
+def test_seed_upserts_the_same_twelve_accounts_without_resetting_data(monkeypatch):
+    class HasherStub:
+        def hash(self, _password):
+            return 'test-hash'
+
+    monkeypatch.setattr(demo_seed.PasswordHash, 'recommended', lambda: HasherStub())
+    connection = _SeedConnection()
+
+    demo_seed.seed_demo(
+        connection,
+        platform_email='platform@temfyla.example.invalid',
+        platform_password='platform-test-password',
+        demo_password='demo-test-password',
+    )
+
+    account_writes = [(query, params) for query, params in connection.calls
+                      if query.startswith('INSERT INTO accounts(')]
+    assert len(account_writes) == 12
+    assert account_writes[0][1][0] == 'platform-existing'
+    assert all('ON CONFLICT(id) DO UPDATE' in query for query, _ in account_writes)
+    assert all('password_hash=COALESCE(accounts.password_hash,excluded.password_hash)' in query
+               for query, _ in account_writes)
+    assert not any(query.lstrip().upper().startswith(('DELETE', 'TRUNCATE'))
+                   for query, _ in connection.calls)

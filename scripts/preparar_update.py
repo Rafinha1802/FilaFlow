@@ -19,11 +19,19 @@ LOCAL = ROOT / '.env.update'
 def ensure_local_setting(path, name, value):
     """Add a generated local setting without replacing existing secrets."""
     content = path.read_text(encoding='utf-8') if path.exists() else ''
-    if not any(line.partition('=')[0].strip() == name for line in content.splitlines()):
-        with path.open('a', encoding='utf-8') as stream:
-            if content and not content.endswith(('\n', '\r')):
-                stream.write('\n')
-            stream.write(f'{name}={value}\n')
+    lines = content.splitlines()
+    for index, line in enumerate(lines):
+        key, separator, current = line.partition('=')
+        if key.strip() == name:
+            if separator and current.strip():
+                return
+            lines[index] = f'{name}={value}'
+            path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+            return
+    with path.open('a', encoding='utf-8') as stream:
+        if content and not content.endswith(('\n', '\r')):
+            stream.write('\n')
+        stream.write(f'{name}={value}\n')
 
 
 def local_config():
@@ -103,11 +111,24 @@ def reset_lab(config):
     print('Laboratório limpo e repopulado com 12 contas fictícias persistentes.')
 
 
+def seed_lab(config):
+    sys.path.insert(0, str(ROOT / 'backend'))
+    from app.v2.demo_seed import require_update_lab, seed_demo
+    require_update_lab(config.get('DATABASE_URL'))
+    with psycopg.connect(config['DATABASE_URL'], connect_timeout=5) as conn:
+        seed_demo(conn, platform_email=config['PLATFORM_EMAIL'],
+                  platform_password=config['PLATFORM_PASSWORD'],
+                  demo_password=config['DEMO_ACCOUNTS_PASSWORD'])
+    print('Contas e estrutura da Clínica Vida fictícia preparados no laboratório.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--start', action='store_true')
     parser.add_argument('--migrate', action='store_true')
     parser.add_argument('--platform', action='store_true')
+    parser.add_argument('--seed-demo', action='store_true',
+                        help='Cria/atualiza as 12 contas e a estrutura fictícia sem limpar registros.')
     parser.add_argument('--reset-lab', action='store_true',
                         help='Limpa todos os dados de temfyla_update e restaura as 12 contas fictícias.')
     parser.add_argument('--through', type=int, help='Última migração a aplicar; omitir aplica todas.')
@@ -120,6 +141,8 @@ def main():
         migrate(config, args.through)
     if args.platform:
         platform(config)
+    if args.seed_demo:
+        seed_lab(config)
     if args.reset_lab:
         reset_lab(config)
     print('Configuração privada preparada. API: porta 8001; frontend: 5174; e-mails: http://localhost:8025.')
