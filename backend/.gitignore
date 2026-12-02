@@ -6,3 +6,5 @@ pytest-cache-files-*/
 .env
 .env.*
 !.env.example
+.venv-ml/
+ml/artifacts/

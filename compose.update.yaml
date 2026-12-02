@@ -1,0 +1,60 @@
+name: temfyla-update
+services:
+  db_update:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: temfyla
+      POSTGRES_DB: temfyla_update
+      POSTGRES_PASSWORD: ${UPDATE_DB_PASSWORD:?Execute scripts/preparar_update.py}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - update_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "temfyla", "-d", "temfyla_update"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+  api_linux:
+    profiles: ["linux"]
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - ./backend/.env.update
+    environment:
+      DATABASE_URL: postgresql://temfyla:${UPDATE_DB_PASSWORD}@db_update:5432/temfyla_update
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      APP_ENV: lab
+    ports:
+      - "127.0.0.1:8002:8000"
+    depends_on:
+      db_update:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+  worker_linux:
+    profiles: ["ml"]
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.ml
+    env_file:
+      - ./backend/.env.update
+    environment:
+      DATABASE_URL: postgresql://temfyla:${UPDATE_DB_PASSWORD}@db_update:5432/temfyla_update
+      ML_DATABASE_URL: postgresql://temfyla:${UPDATE_DB_PASSWORD}@db_update:5432/temfyla_update
+      APP_ENV: lab
+    volumes:
+      - update_models:/app/ml/artifacts
+    depends_on:
+      db_update:
+        condition: service_healthy
+volumes:
+  update_postgres_data:
+  update_models:
