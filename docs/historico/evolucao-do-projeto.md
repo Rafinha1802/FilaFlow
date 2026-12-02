@@ -26,3 +26,96 @@ obrigatória ficou visível e que pôde chamar a próxima senha após concluir.
 
 O build passou com Vite 6.4.6. Passaram 38 testes JavaScript e 61 testes Python,
 incluindo o teste em PostgreSQL com schema descartável.
+
+## Planejamento da próxima fase
+
+Consulte o [registro de planejamento dos checkpoints 4 a 6](planejamento-checkpoints-4-a-6.md) para as decisões de identidade, integração e organização das páginas.
+
+## Validação do checkpoint 4.1
+
+A revisão do modelo e dos papéis por unidade está no
+[registro do checkpoint 4.1](checkpoint-4-1-modelo-de-unidades.md).
+
+## Validação do checkpoint 4.2
+
+O responsável concluiu e aprovou o teste manual das permissões por unidade.
+O [registro do checkpoint 4.2](checkpoint-4-2-autorizacao-por-unidade.md)
+descreve as evidências e a interpretação das respostas da API.
+
+## Validação do checkpoint 4.3
+
+O responsável aprovou a seleção operacional e a visibilidade das ações.
+O [registro do checkpoint 4.3](checkpoint-4-3-selecao-operacional.md)
+descreve a evolução e as verificações realizadas.
+
+## Integração dos checkpoints 4.1 a 4.3 na Homolog
+
+A integração reuniu a identidade e as permissões por unidade, a recepção
+fictícia do Norte e a seleção operacional no painel. O guia local recebeu
+os roteiros das duas branches. O build e os 42 testes JavaScript passaram,
+assim como os 65 testes Python com PostgreSQL em schemas descartáveis.
+O teste manual do conjunto na Homolog é a verificação seguinte, antes
+da promoção para main.
+
+## Desenvolvimento do checkpoint 5.1
+
+O [registro do pré-check-in persistido](checkpoint-5-1-precheckin.md)
+descreve a decisão sobre confirmação, ordem de espera e repetição de pedidos.
+O roteiro manual está no guia de ambiente local.
+
+
+## Aceite do checkpoint 5.1
+
+Em 20 de novembro de 2026, o responsável aprovou os oito cenários manuais
+do pré-check-in e da confirmação pela recepção. O
+[histórico do checkpoint 5.1](checkpoint-5-1-precheckin.md) reúne o aceite
+e o resultado dos 68 testes Python com PostgreSQL.
+O próximo checkpoint é o 5.2 na DEVBackEnd.
+
+## Desenvolvimento do checkpoint 5.2
+
+O [registro do acompanhamento individual](checkpoint-5-2-acompanhamento.md)
+descreve a atribuição profissional por fila e a recuperação do estado
+persistido após reconectar.
+
+
+## Aceite do checkpoint 5.2
+
+Em 24 de novembro de 2026, o responsável aprovou os oito pontos de
+validação de operação profissional e acompanhamento individual.
+O [histórico do checkpoint 5.2](checkpoint-5-2-acompanhamento.md)
+registra o aceite, os 71 testes Python e o ajuste da exibição dos horários.
+
+
+## Desenvolvimento do checkpoint 5.3
+
+A [integração das interfaces de cliente e recepção](checkpoint-5-3-interfaces-precheckin.md)
+foi testada e aprovada pelo responsável. O build e os 49 testes JavaScript
+passaram na DEVFrontEnd com a base de backend do checkpoint 5.2.
+
+
+## Desenvolvimento do checkpoint 5.4
+
+O [consultório integrado](checkpoint-5-4-consultorio-integrado.md) está
+testado e aprovado pelo responsável. A implementação conecta a operação
+profissional e o acompanhamento do cliente ao estado persistido.
+O build e os 51 testes JavaScript passaram.
+
+
+## Desenvolvimento do checkpoint 6.1
+
+A [extração do painel e das rotas](checkpoint-6-1-painel-e-rotas.md)
+inicia a organização de páginas e componentes por público e uso.
+O build e os 61 testes JavaScript passaram. Em 24 de novembro de 2026,
+o responsável aprovou todos os pontos do roteiro manual na DEVFrontEnd.
+O próximo checkpoint é o 6.2, antes da validação integrada na Homolog.
+
+
+## Desenvolvimento do checkpoint 6.2
+
+A [organização das páginas da jornada](checkpoint-6-2-paginas-da-jornada.md)
+completa a distribuição das entradas por público e dos componentes por
+uso. Os componentes demonstrativos preservados foram identificados em
+subpastas próprias. O build e os 69 testes JavaScript passaram. Em 24 de
+novembro de 2026, o responsável aprovou o roteiro manual na DEVFrontEnd.
+O próximo passo é reunir as etapas 5 e 6 e validar o conjunto na Homolog.

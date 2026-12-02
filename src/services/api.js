@@ -1,3 +1,4 @@
+import { setupSubscription } from './liveConnection.js';
 // TemFyla API Service Client & Token Manager
 const API_BASE = '/api';
 const TOKEN_STORAGE_KEY = 'filaflow_token';
@@ -97,7 +98,7 @@ export async function loginApi(email, password, { signal } = {}) {
 /**
  * Wrapper de fetch com injeção automática de Authorization Bearer JWT
  */
-async function fetchWithAuth(url, options = {}) {
+export async function fetchWithAuth(url, options = {}) {
   const token = getToken();
   if (!token) throw new Error('Entre na sua conta para continuar.');
   const headers = {
@@ -145,14 +146,15 @@ export async function fetchQueues() {
 }
 
 export async function fetchMyQueues() {
-  try {
-    const res = await fetchWithAuth(`${API_BASE}/queues/me`);
-    if (!res.ok) throw new Error('Falha ao buscar filas da empresa');
-    return await res.json();
-  } catch (err) {
-    console.warn('[TemFyla API] Erro ao buscar /queues/me:', err);
-    return null;
-  }
+  const res = await fetchWithAuth(`${API_BASE}/queues/me`);
+  if (!res.ok) throw new Error('Não foi possível carregar suas filas. Recarregue a página.');
+  const queues = await res.json();
+  if (!Array.isArray(queues) || !queues.every((queue) =>
+    typeof queue.id === 'string' && queue.id.length > 0 &&
+    (queue.unitId === null || typeof queue.unitId === 'string') &&
+    ['admin', 'reception', 'professional'].includes(queue.role)
+  )) throw new Error('Resposta de filas inválida. Entre novamente.');
+  return queues;
 }
 
 export async function callNextTicketApi(queueId = 'clinica-vida') {
@@ -336,71 +338,8 @@ export async function createOrderApi(orderData) {
 // -------------------------------------------------------------
 
 export function setupQueueWebSocket(onMessage, queueId = 'clinica-vida', onConnectionChange = () => {}) {
-  const token = getToken();
-  if (!token) return null;
-  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const wsUrl = `${protocol}//${window.location.host}/ws`;
-  let socket = null;
-  let stopped = false;
-  let reconnectTimer = null;
-  let pingInterval = null;
-  let watchdog = null;
-
-  const clearTimers = () => {
-    clearTimeout(reconnectTimer);
-    clearInterval(pingInterval);
-    clearTimeout(watchdog);
-  };
-  const connect = () => {
-    if (stopped || getToken() !== token) return;
-    try {
-      socket = new WebSocket(wsUrl);
-    } catch {
-      onConnectionChange(false);
-      reconnectTimer = setTimeout(connect, 2000);
-      return;
-    }
-    const currentSocket = socket;
-    currentSocket.onopen = () => {
-      if (stopped || getToken() !== token) { currentSocket.close(); return; }
-      currentSocket.send(JSON.stringify({ type: 'subscribe', queue_id: queueId, token }));
-      watchdog = setTimeout(() => currentSocket.close(), 10000);
-    };
-    currentSocket.onmessage = (event) => {
-      if (stopped || getToken() !== token) return;
-      let data;
-      try { data = JSON.parse(event.data); } catch { currentSocket.close(); return; }
-      if (data?.type === 'pong') { clearTimeout(watchdog); return; }
-      if (data?.queue_id !== queueId) return;
-      if (data.type === 'READY') {
-        clearTimeout(watchdog);
-        clearInterval(pingInterval);
-        onConnectionChange(true);
-        pingInterval = setInterval(() => {
-          if (currentSocket.readyState === WebSocket.OPEN) {
-            currentSocket.send(JSON.stringify({ type: 'ping' }));
-            watchdog = setTimeout(() => currentSocket.close(), 10000);
-          }
-        }, 20000);
-      }
-      onMessage?.(data);
-    };
-    currentSocket.onerror = () => currentSocket.close();
-    currentSocket.onclose = (event) => {
-      clearTimers();
-      if (stopped || getToken() !== token) return;
-      if (event.code === 1008) { stopped = true; clearAuth(); return; }
-      onConnectionChange(false);
-      // A nova mensagem READY faz o painel consultar eventos perdidos na queda.
-      reconnectTimer = setTimeout(connect, 2000);
-    };
-  };
-  connect();
-  return {
-    close() {
-      stopped = true;
-      clearTimers();
-      if (socket && socket.readyState < WebSocket.CLOSING) socket.close();
-    }
-  };
+  return setupSubscription({
+    onMessage, getToken, clearAuth, path: '/ws', field: 'queue_id',
+    id: queueId, onConnectionChange,
+  });
 }
