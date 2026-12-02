@@ -35,6 +35,8 @@ def lock_queue(conn, queue_id: str) -> None:
 
 
 def require_queue_access(conn, queue_id: str, account_id: str, roles: tuple[str, ...] = ()) -> None:
+    if conn.execute("SELECT to_regclass('unit_services') AS relation").fetchone()['relation']:
+        raise HTTPException(409, 'Esta fila utiliza o contrato /api/v2 de atendimentos compartilhados.')
     membership = conn.execute("""
         SELECT m.role
         FROM queue_units qu

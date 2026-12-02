@@ -1,0 +1,10 @@
+.env
+.env.*
+.venv
+.venv-ml
+__pycache__
+.pytest_cache
+*.pyc
+ml/artifacts
+catboost_info
+tests
