@@ -1,4 +1,10 @@
-# Ambiente local no Windows
+# [LEGADO] Ambiente local no Windows e checkpoints 1–6
+
+> Referência histórica para o backend anterior e para os checkpoints 1–6.
+> Não use seus comandos de configuração nem suas credenciais demonstrativas
+> como instruções do laboratório atual. Para instalar do zero, use
+> [instalacao-do-zero.md](../desenvolvimento/instalacao-do-zero.md); para a
+> validação atual, use [manual-validacao-update.md](../desenvolvimento/manual-validacao-update.md).
 
 Com Node.js, npm e Python disponíveis, execute na raiz do repositório:
 

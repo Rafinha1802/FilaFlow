@@ -1,41 +1,63 @@
 <p align="center">
-  <img src="public/temfyla-logo.png" alt="TemFyla" width="240">
+  <img src="public/temfyla-logo.png" alt="TemFyla" width="230">
 </p>
 
-# 🚀 TemFyla · Gestão de filas e atendimento
+# TemFyla · Filas e atendimento
 
-**Uma experiência para quem espera e para quem atende.** O TemFyla reúne o app web do cliente, o painel da empresa e o consultório digital num monorepo React/Vite + FastAPI.
+**Uma experiência conectada para quem espera e para quem atende.** O TemFyla reúne um portal web de cliente, gestão da empresa, recepção e consultório profissional em um monorepo React/Vite e FastAPI.
 
-[Visão do produto](docs/produto/visao-e-modelo-de-negocio.md) · [Jornadas](docs/produto/jornadas-e-status.md) · [Ambiente local](docs/desenvolvimento/ambiente-local.md) · [Documentação](docs/README.md)
+[Visão de produto](docs/produto/visao-e-modelo-de-negocio.md) · [Jornadas atuais](docs/produto/jornadas-e-status.md) · [Instalação do zero](docs/desenvolvimento/instalacao-do-zero.md) · [Documentação](docs/README.md)
 
-## ✨ Explore o ecossistema
+## O produto
 
-| Área | O que você encontra | Estado atual |
-| --- | --- | --- |
-| Site · `/` | Segmentos, simulador, celular interativo e planos | Apresentação do produto |
-| Cliente · `/app` | Explorar, QR, pré-check-in, múltiplas filas e notificações | Demonstração local |
-| Empresa · `/empresa/login` | Login explícito, emissão comum ou prioritária, consulta e chamada | Operação integrada ao FastAPI |
-| Painel · `/empresa/dashboard` | Operação, totem, equipe, perfil e métricas | Fila empresarial integrada; recursos auxiliares incluem demonstrações |
-| Recepção · `/empresa/recepcao` | Triagem e autorização de convênio | Demonstração sem confirmação no servidor |
-| Profissional · `/profissional` | Consultório, cronômetro, perfil e configuração de turnos | Demonstração local |
-| Checkout · `/checkout` | Starter, Profissional e Enterprise, mensal ou anual, com PIX, cartão e boleto | Simulação de contratação; use dados fictícios |
+| Área | Jornada demonstrada |
+| --- | --- |
+| Site público | Apresenta segmentos e explica o fluxo; a prévia interativa da landing é ilustrativa. |
+| Cliente · `/app` | Cria conta, acessa unidades, solicita e acompanha senhas, recebe avisos e consulta histórico/avaliações pela API. |
+| Gestão · `/empresa/gestao` | Responsável administra unidades, serviços, recepção, profissionais e vínculos. |
+| Recepção · `/empresa` | Confirma pré-check-in, emite senha, organiza prioridade e trata pedidos de adiamento. |
+| Profissional · `/profissional` | Compartilha fila por serviço com outros profissionais e conclui seus próprios atendimentos. |
+| Plataforma · `/plataforma` | Provisiona empresas de demonstração por convite pessoal. |
+| Telão · `/empresa/totem` | Exibe chamadas da fila sem identificar clientes pelo nome. |
 
-## ⚡ Da emissão à chamada
+O PostgreSQL é a fonte persistente para contas, organizações, permissões, senhas, eventos e notificações. Uma senha conserva seu identificador do pedido do cliente à confirmação da recepção, chamada e conclusão profissional. O servidor aplica as permissões por empresa, unidade, função e serviço.
 
-O FastAPI valida a sessão empresarial e confirma as operações de fila. O painel consulta a fila após receber eventos por WebSocket. Com PostgreSQL configurado, as senhas e o encerramento persistem após reiniciar a API. Cliente e profissional ainda não acompanham a mesma senha do painel. Cadastro empresarial, cobrança e previsão de espera são capacidades planejadas.
+O CatBoost é um experimento local de previsão, não uma alegação de precisão em operação real. Planos, cobrança, push quando o app está fechado, agendas reservadas e integrações externas estão fora deste protótipo.
 
-## 🛠️ Rode o projeto
+## Iniciar o ambiente local
 
-Na raiz, instale as dependências com `npm ci`. Para explorar apenas a interface, use `npm run dev`. Para testar a fila empresarial, configure o Python e a conta fictícia seguindo o [guia Windows](docs/desenvolvimento/ambiente-local.md) e execute `.iniciar_tudo.bat`. O frontend abre em `http://localhost:5174/`. Use `npm run build` para gerar `dist/`.
+Use Docker Desktop no Windows ou Docker Engine no Linux, Node.js 20+, Python 3.11 e o inicializador do projeto. A primeira inicialização cria configuração local ignorada pelo Git, sobe PostgreSQL e Mailpit, aplica migrações e prepara as contas demonstrativas.
 
-O [README do backend](backend/README.md) apresenta a API e os contratos implementados. O [guia do desenvolvedor](docs/desenvolvimento/README.md) explica como atualizar as docs.
+```powershell
+npm ci
+python -m venv backend/.venv
+& .\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+& .\backend\.venv\Scripts\python.exe scripts/iniciar_update.py --prepare
+```
 
-## 💳 Planos apresentados na interface
+No Linux, substitua o executável do virtualenv por `./backend/.venv/bin/python`. O [guia completo](docs/desenvolvimento/instalacao-do-zero.md) descreve clonar `Homolog`, iniciar do zero, usar o worker experimental, conectar pelo DBeaver e validar rotas no Swagger.
 
-| Plano | Mensal | Equivalente mensal no anual | Público proposto |
-| --- | ---: | ---: | --- |
-| Starter | R$ 89 | R$ 69 | Consultórios e autônomos |
-| Profissional | R$ 189 | R$ 149 | Clínicas e equipes |
-| Enterprise | R$ 499 | R$ 399 | Redes e operações multiunidade |
+| Serviço local | Endereço |
+| --- | --- |
+| Frontend | <http://localhost:5174> |
+| Swagger · API v2 | <http://127.0.0.1:8001/docs> |
+| PostgreSQL de laboratório | `127.0.0.1:5434`, database `temfyla_update` |
+| Caixa de e-mails de teste | <http://127.0.0.1:8025> |
 
-Os valores descrevem a demonstração comercial. Veja a [visão de produto](docs/produto/visao-e-modelo-de-negocio.md) para o escopo de validação.
+O arquivo `compose.yaml` também mantém o banco de desenvolvimento legado na porta `5433`; o fluxo integrado usa `compose.update.yaml` e o volume `update_postgres_data`. O [README do backend](backend/README.md) explica os containers, os contratos API e os limites da demonstração.
+
+## Contas, testes e privacidade
+
+O seed de demonstração mantém doze contas fictícias: uma plataforma, um responsável, duas recepcionistas e dois profissionais em cada unidade Centro/Norte, e dois clientes. Os e-mails usam domínios reservados; senhas locais são geradas e ficam nos arquivos `.env.update` ignorados pelo Git. A lista de contas, papéis e variáveis está no [manual atual](docs/desenvolvimento/manual-validacao-update.md).
+
+`npm test` executa os testes JavaScript, `npm run build` valida a compilação e `pytest` cobre a API. `npm run test:e2e` verifica os fluxos com API/PostgreSQL reais no laboratório: limpa os registros de aplicação antes e depois e repõe as doze contas. Não execute os E2E enquanto estiver guardando dados manuais nesse banco.
+
+Todos os nomes, contas e senhas versionados são dados de teste, sem relação com pessoas ou ambientes reais. O uso de `.invalid` não configura nem certifica conformidade com a LGPD. Antes de qualquer dado pessoal real, faça uma avaliação específica de segurança, privacidade, retenção e obrigações legais.
+
+## Documentação
+
+- [Manual de testes atuais e outcomes](docs/desenvolvimento/manual-validacao-update.md)
+- [Arquitetura](docs/arquitetura/arquitetura-atual.md)
+- [Evolução e checkpoints](docs/evidencias/update/historico/planejamento-checkpoints-finalizacao.md)
+- [Evidências visuais automatizadas](docs/evidencias/update/README.md)
+- [Testes e planos legados](docs/legacy/README.md)

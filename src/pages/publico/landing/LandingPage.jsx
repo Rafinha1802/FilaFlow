@@ -6,10 +6,11 @@ import PreCheckinModal from '../../../components/exclusivos/publico/landing/PreC
 import QueueSearchModal from '../../../components/exclusivos/publico/landing/QueueSearchModal';
 
 export default function LandingPage({
-  demo, session, navigate, playChime, onOpenPricing,
+  demo, session, navigate, playChime,
   handleOpenCompanySignup, handleOpenDashboard, handleOpenProfessional, handleLogout,
 }) {
   const { isAuthenticated, currentUser } = session;
+  const onExploreProduct = () => document.getElementById('como-funciona')?.scrollIntoView({ behavior: 'smooth' });
   const {
     mobileClientUser, setMobileClientUser, isClientAuthenticated, setIsClientAuthenticated,
     clientActiveQueues, selectedQueueId, setSelectedQueueId, hasConflict, setHasConflict,
@@ -26,7 +27,8 @@ export default function LandingPage({
       onOpenLogin={() => navigate('/empresa/login')}
       onOpenSignup={handleOpenCompanySignup}
       onOpenDashboard={handleOpenDashboard}
-      onOpenPricing={onOpenPricing}
+      onExploreProduct={onExploreProduct}
+      onOpenClient={() => navigate('/app')}
       onOpenProfessional={() => handleOpenProfessional()}
       onLogout={handleLogout}
     />
@@ -56,7 +58,7 @@ export default function LandingPage({
       }}
       onOpenSignup={handleOpenCompanySignup}
       onOpenLogin={() => navigate('/empresa/login')}
-      onOpenPricing={onOpenPricing}
+      onExploreProduct={onExploreProduct}
     />
     <QrScannerModal
       isOpen={isQrScannerOpen}

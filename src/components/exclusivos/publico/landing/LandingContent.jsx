@@ -52,7 +52,7 @@ export default function LandingContent({
   onAuthSuccess,
   onOpenSignup,
   onOpenLogin,
-  onOpenPricing
+  onExploreProduct
 }) {
   const [selectedCategory, setSelectedCategory] = useState('clinic');
 
@@ -229,12 +229,12 @@ export default function LandingContent({
           {/* Actions */}
           <div className="ff-hero-actions">
             <button className="btn-primary btn-hero-glow" onClick={onOpenSignup}>
-              <span>Cadastrar Minha Empresa</span>
+              <span>Acessar Minha Empresa</span>
               <ArrowRight size={16} />
             </button>
 
-            <button className="btn-outline-purple btn-hero-secondary" onClick={onOpenPricing}>
-              <span>Ver Planos de Assinatura</span>
+            <button className="btn-outline-purple btn-hero-secondary" onClick={onExploreProduct}>
+              <span>Ver como funciona o TemFyla</span>
             </button>
           </div>
 
@@ -855,12 +855,12 @@ export default function LandingContent({
 
           <div className="ff-cta-buttons">
             <button className="btn-cta-white" onClick={onOpenSignup}>
-              <span>Cadastrar Empresa Agora</span>
+              <span>Acessar Empresa</span>
               <ArrowRight size={16} />
             </button>
 
-            <button className="btn-cta-ghost" onClick={onOpenPricing}>
-              <span>Ver Planos e Preços</span>
+            <button className="btn-cta-ghost" onClick={onExploreProduct}>
+              <span>Conhecer o fluxo do TemFyla</span>
             </button>
           </div>
         </div>
@@ -874,9 +874,9 @@ export default function LandingContent({
           </div>
 
           <div className="ff-footer-nav">
-            <button onClick={onOpenPricing}>Planos & Preços</button>
-            <button onClick={onOpenSignup}>Cadastrar Empresa</button>
-            <button onClick={onOpenLogin}>Acessar Painel</button>
+            <button onClick={onExploreProduct}>Como funciona</button>
+            <button onClick={onOpenSignup}>Acessar Empresa</button>
+            <button onClick={onOpenLogin}>Acesso da equipe</button>
           </div>
 
           <div className="ff-footer-copy">
