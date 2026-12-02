@@ -20,6 +20,20 @@ Na `DEVFrontEnd`, a suíte Playwright passa a pedir uma reinicialização contro
 
 O helper agora valida host local, porta 5434 e nome `temfyla_update`. A rotina também falha de forma explícita se Python, ambiente ou backend esperado não estiverem disponíveis. Nenhum registro de banco foi apagado nesta etapa.
 
+## Checkpoint 3 — entradas da página pública
+
+A revisão de navegação removeu “Aplicativo” do menu principal como atalho para
+o portal do cliente. Os botões promocionais que antes levavam a `/app` agora
+permanecem na página e conduzem à explicação do produto. O rodapé faz o mesmo
+com “Como funciona”; a entrada do cliente no rodapé foi retirada para não
+duplicar a ação operacional no conteúdo promocional. A ação destacada “Área do
+cliente” continua levando ao portal, e “Acesso da equipe” identifica a rota
+operacional que aceita os diferentes papéis autorizados.
+
+Foi acrescentado um cenário Playwright que verifica os dois destinos a partir
+da landing page. Ele depende da execução integrada com o laboratório, descrita
+no checkpoint 2.
+
 ## Aprovação e evidências
 
 O responsável decidiu executar os testes automatizados e registrar um commit ao fim de cada checkpoint, concentrando a validação física no fim da rodada. Os commits técnicos ficam nas branches correspondentes; somente após concluídos e validados serão integrados em `Homolog`. A aceitação manual continua pertencendo ao responsável e não será indicada como concluída por evidências de build ou Playwright.

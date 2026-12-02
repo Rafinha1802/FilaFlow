@@ -54,7 +54,7 @@ export default function App() {
       {currentPath.startsWith('/plataforma') ? <PlatformPage navigate={navigate} /> : currentPath === '/empresa/gestao' ? <CompanyManagementPage navigate={navigate} /> : <>
       <NotificationBanner message={callAlertMessage} onDismiss={() => setCallAlertMessage(null)} compact={isAppRoute} />
       {isSiteRoute && !['/ativar', '/recuperar', '/verify', '/reset', '/invite'].includes(currentPath) && <LandingPage demo={demo} session={session} navigate={navigate} playChime={playChime}
-        onOpenPricing={() => navigate('/app')} handleOpenCompanySignup={handleOpenCompanySignup}
+        handleOpenCompanySignup={handleOpenCompanySignup}
         handleOpenDashboard={handleOpenDashboard} handleOpenProfessional={handleOpenProfessional} handleLogout={handleLogout} />}
       {(isAppRoute || ['/ativar', '/recuperar', '/verify', '/reset', '/invite'].includes(currentPath)) && <ClientAppPage currentPath={({ '/ativar': '/app/convite', '/recuperar': '/app/redefinir', '/verify': '/app/verificar', '/reset': '/app/redefinir', '/invite': '/app/convite' })[currentPath] || currentPath} navigate={navigate} onGoToLanding={() => navigate('/')} />}
       {isCompanyRoute && <OperationsPage navigate={navigate} displayOnly={currentPath === '/empresa/totem'} />}

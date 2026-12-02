@@ -12,7 +12,6 @@ export default function Navbar({
   onOpenLogin,
   onOpenSignup,
   onOpenClient,
-  onOpenPricing,
   onOpenProfessional,
   onLogout
 }) {
@@ -51,12 +50,6 @@ export default function Navbar({
             onClick={() => scrollToSection('gestao-ia')}
           >
             Gestão & IA
-          </button>
-          <button
-            className="ff-nav-link"
-            onClick={onOpenPricing}
-          >
-            Aplicativo
           </button>
         </nav>
 
@@ -102,10 +95,10 @@ export default function Navbar({
             <button
               className="btn-ghost"
               onClick={onOpenLogin || onOpenDashboard}
-              title="Entrar na conta da Empresa"
+              title="Acessar as áreas operacionais da equipe"
               style={{ padding: '8px 14px', fontSize: 13, fontWeight: 700 }}
             >
-              <span>Entrar</span>
+              <span>Acesso da equipe</span>
             </button>
 
             <button
@@ -128,7 +121,7 @@ export default function Navbar({
           </div>
         </div>
       </div>
-      {menuOpen && <nav id="public-mobile-menu" className="ff-public-mobile-menu" aria-label="Menu público"><button onClick={() => { setMenuOpen(false); onOpenClient(); }}>Área do cliente</button><button onClick={() => { setMenuOpen(false); onOpenProfessional(); }}>Área do profissional</button><button onClick={() => { setMenuOpen(false); (onOpenLogin || onOpenDashboard)(); }}>Área da empresa</button><button onClick={() => { setMenuOpen(false); scrollToSection('como-funciona'); }}>Como funciona</button></nav>}
+      {menuOpen && <nav id="public-mobile-menu" className="ff-public-mobile-menu" aria-label="Menu público"><button onClick={() => { setMenuOpen(false); onOpenProfessional(); }}>Área do profissional</button><button onClick={() => { setMenuOpen(false); (onOpenLogin || onOpenDashboard)(); }}>Acesso da equipe</button><button onClick={() => { setMenuOpen(false); scrollToSection('como-funciona'); }}>Como funciona</button></nav>}
     </header>
   );
 }
