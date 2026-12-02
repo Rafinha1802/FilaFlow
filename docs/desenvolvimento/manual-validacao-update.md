@@ -1,16 +1,16 @@
 # Manual de validação — cadastros, jornadas e previsão
 
-30 de novembro de 2026. Release candidata nas branches de desenvolvimento.
+2 de dezembro de 2026. Release candidata em preparação nas branches de desenvolvimento.
 Os testes automatizados foram executados; este documento é o roteiro para
 seu aceite físico. Nenhuma etapa abaixo está presumida como aprovada.
-Use somente dados fictícios. Homolog e main aguardam esse aceite.
+Use somente dados fictícios. Main aguarda a validação e uma promoção separada.
 
-## 1. Iniciar os dois checkouts juntos
+## 1. Iniciar o laboratório integrado
 
-Execute no PowerShell, na raiz FilaFlow, com Docker Desktop aberto. Não
-troque a branch que está ocupada pelo worktree do backend. O inicializador
-descobre o checkout DEVBackEnd pelo Git e usa o frontend da DEVFrontEnd.
-Encerre um Vite antigo que ainda ocupe a porta 5174.
+Execute na raiz do clone integrado de `Homolog`, com Docker Desktop/Docker
+Engine iniciado. Em worktrees separados, o inicializador localiza o checkout
+`DEVBackEnd` e usa o frontend da `DEVFrontEnd`; encerre serviços antigos que
+ocupem as portas 5174 ou 8001.
 
 ```powershell
 git status --short --branch
@@ -34,12 +34,20 @@ Se a venv ML não existir, crie-a antes: `py -3.11 -m venv` seguido do caminho
 `backend/requirements.txt` do checkout atualizado. Não instale CatBoost na
 venv da API para corrigir um erro do worker.
 
-O script --prepare cria arquivos privados somente se estiverem ausentes,
-inicia o laboratório, aplica migrações 001–013 com ledger e prepara a conta
-de plataforma. Repeti-lo preserva senhas e dados. --ml inicia também o
-worker com duas tarefas CPU e uma thread nativa por tarefa, dentro do
-orçamento da máquina. Ctrl+C encerra os processos filhos; o volume do banco
-permanece. O comando --smoke-test verifica a inicialização e encerra sozinho.
+O script `--prepare` cria arquivos privados somente se estiverem ausentes,
+inicia o laboratório, aplica as migrações numeradas e prepara/atualiza as
+doze contas fictícias. A opção preserva dados e senhas já definidos. `--ml`
+inicia também o worker com duas tarefas CPU e uma thread nativa por tarefa,
+dentro do orçamento da máquina. Ctrl+C encerra os processos filhos; o volume
+do banco permanece. O comando `--smoke-test` verifica a inicialização e encerra
+sozinho.
+
+Para remover registros acumulados no laboratório antes do aceite manual, rode
+`npm run test:e2e` depois de iniciar o backend. O global setup e o teardown da
+suíte limpam as tabelas de aplicação e recompõem as doze contas; a execução
+Playwright precisa terminar normalmente para a limpeza final. Se foi
+interrompida, a próxima execução começa limpando novamente. Nunca execute esse
+comando enquanto estiver preservando dados manuais do laboratório.
 
 | Serviço | Endereço local |
 | --- | --- |
@@ -48,12 +56,66 @@ permanece. O comando --smoke-test verifica a inicialização e encerra sozinho.
 | Caixa de e-mails Mailpit | http://localhost:8025 |
 | PostgreSQL de laboratório | 127.0.0.1:5434, database temfyla_update, usuário temfyla |
 
-A senha do banco e as credenciais iniciais de plataforma estão no arquivo
-privado `.env.update` do checkout backend. Abra-o localmente; não copie o
-conteúdo em prints, commits ou mensagens. Os `.env` anteriores e o banco
+A senha do banco e as credenciais das contas demonstrativas estão no arquivo
+privado `.env.update` do checkout backend. `PLATFORM_EMAIL` e
+`PLATFORM_PASSWORD` identificam a conta da plataforma; `DEMO_ACCOUNTS_PASSWORD`
+é usada pelas outras onze contas. Abra o arquivo apenas localmente; não copie
+seu conteúdo em prints, commits ou mensagens. Os `.env` anteriores e o banco
 da porta 5433 continuam separados. O laboratório já contém cadastros
-fictícios produzidos pelos testes; crie nomes com um prefixo seu para
-distinguir sua rodada. Não é necessário apagar o volume.
+fictícios seedados; os testes E2E removem os dados temporários ao concluir.
+O reset do laboratório apaga os registros de aplicação mas conserva o volume
+e o histórico de migrações.
+
+### Contas permanentes da demonstração
+
+| Papel | Conta(s) | Acesso esperado |
+| --- | --- | --- |
+| Plataforma | `PLATFORM_EMAIL` do arquivo local | Provisiona empresas fictícias; somente contexto `platform` |
+| Responsável | `responsavel@clinica-vida.example.invalid` | Gerencia a Clínica Vida e suas unidades |
+| Recepção · Centro | `recepcao.centro.01@clinica-vida.example.invalid`, `recepcao.centro.02@clinica-vida.example.invalid` | Emite e confirma no Centro |
+| Profissional · Centro | `profissional.centro.01@clinica-vida.example.invalid`, `profissional.centro.02@clinica-vida.example.invalid` | Atende serviços atribuídos no Centro |
+| Recepção · Norte | `recepcao.norte.01@clinica-vida.example.invalid`, `recepcao.norte.02@clinica-vida.example.invalid` | Emite e confirma no Norte |
+| Profissional · Norte | `profissional.norte.01@clinica-vida.example.invalid`, `profissional.norte.02@clinica-vida.example.invalid` | Atende serviços atribuídos no Norte |
+| Cliente | `cliente01@example.invalid`, `cliente02@example.invalid` | Cria e acompanha somente suas senhas |
+
+Faça login empresarial com contexto `operator` e cliente com `client`. O
+backend calcula as unidades e ações a partir dos vínculos; não há seletor de
+papel confiado ao navegador. Os domínios são reservados e não correspondem a
+e-mails reais.
+
+### Testes automatizados atuais
+
+Na raiz, `npm test` deve terminar com zero falhas; `npm run build` deve concluir
+a compilação. Dentro de `backend/`, execute `..\.venv\Scripts\python.exe -m pytest tests -q`
+(Windows) ou `../.venv/bin/python -m pytest tests -q` (Linux); os testes devem
+terminar sem falhas. `npm run test:e2e` cobre navegação, registros reais de
+API, mensagens capturadas no Mailpit, persistência, autorizações, jornadas e
+layout responsivo; seu setup/teardown limpa o banco isolado e devolve as doze
+contas. Em qualquer comando, sucesso significa código de saída zero e nenhuma
+falha; teste automatizado não substitui o aceite físico deste manual.
+
+### Regressão das entradas e das contas seedadas
+
+1. Na landing, **Área do cliente** deve abrir `/app`. Os botões promocionais e
+   “Como funciona” devem permanecer no site. **Acesso da equipe** abre
+   `/empresa/login`; a entrada profissional continua separada em
+   `/profissional`.
+2. Entre no Swagger com o e-mail `PLATFORM_EMAIL`, contexto `platform` e
+   senha `PLATFORM_PASSWORD`. A conta recebe apenas capacidades de plataforma.
+   Com `responsavel@clinica-vida.example.invalid` e contexto `operator`,
+   `/api/v2/management` mostra a Clínica Vida e as duas unidades.
+3. Entre como recepção do Centro e depois do Norte. A gestão deve mostrar
+   apenas a unidade vinculada àquela conta; emissão e confirmação funcionam
+   somente na mesma unidade. A recepção do Norte não pode operar o Centro.
+4. Entre com um profissional de cada unidade. A fila e o serviço disponíveis
+   correspondem às atribuições do profissional. Chamada e conclusão têm
+   sucesso só na unidade autorizada; acesso cruzado recebe `403`.
+5. Entre como `cliente01@example.invalid` e consulte `/api/v2/client/tickets`.
+   O histórico contém somente suas senhas. Um cliente não consegue consultar
+   os dados privados da senha de outra conta.
+6. No DBeaver, as contas e vínculos devem persistir depois de reiniciar API.
+   Após uma suíte Playwright concluída, a tabela `accounts` volta a conter as
+   doze contas da demonstração e nenhuma conta E2E criada temporariamente.
 
 ## 2. Empresa, responsável e delegação — checkpoints 7.1–7.4
 
@@ -248,8 +310,11 @@ com comportamento esperado/observado e número fictício da senha, sem tokens,
 senhas, links de convite ou dados pessoais. Prints devem conter somente o
 laboratório. Persistência e teste visual podem ser aprovados separadamente.
 
-Após seu aceite, publicaremos os commits e integraremos DEVBackEnd e
-DEVFrontEnd na Homolog, resolveremos os diffs de documentação e repetiremos
-a jornada integrada. A promoção de Homolog para main terá seu próprio aceite.
-Os commits deste update foram autorizados antes do teste físico; esse acordo
-não autoriza antecipar a promoção das branches.
+Registre o resultado por seção, incluindo data, papel usado e expectativa
+observada. Nas capturas, oculte tokens, senhas, links de convite e dados
+pessoais. Se um cenário falhar, preserve o banco e anote o identificador
+fictício; não execute o reset E2E antes de coletarmos a evidência necessária.
+
+Este roteiro é para a versão integrada em `Homolog`. O aceite físico é uma
+evidência distinta dos testes automatizados e não promove `Homolog` para
+`main`; essa promoção requer uma etapa e revisão próprias.

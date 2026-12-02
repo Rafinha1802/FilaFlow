@@ -85,7 +85,7 @@ replay evitam multiplicar conexões e consultas por cartão.
 
 Por decisão expressa do responsável, os commits foram registrados após
 testes automatizados, e o aceite físico foi concentrado no final. O
-[manual de validação](../desenvolvimento/manual-validacao-update.md)
+[manual de validação](../../../desenvolvimento/manual-validacao-update.md)
 materializa essa mudança de rito. A distinção é mantida neste histórico:
 aprovação de implementação, execução automatizada e aceite do usuário são
 evidências diferentes. Homolog e main permanecem fora da rodada de alterações.
@@ -135,7 +135,7 @@ produzidas com dados fictícios, sem tokens, senhas ou links de convite.
   arquivos versionados não encontrou correspondência; isso não substitui
   uma auditoria de segurança antes de operar com dados reais.
 
-O [manual](../desenvolvimento/manual-validacao-update.md) apresenta os comandos
+O [manual](../../../desenvolvimento/manual-validacao-update.md) apresenta os comandos
 e resultados esperados para o aceite físico, inclusive câmera de telefone,
 reconexão e cenários de várias empresas. O estado final continua restrito às
 branches DEV e ao laboratório separado.

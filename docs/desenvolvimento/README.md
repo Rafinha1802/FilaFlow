@@ -1,13 +1,24 @@
 # Guia do desenvolvedor
 
-Comece pelo [ambiente local](ambiente-local.md) e pelas [jornadas](../produto/jornadas-e-status.md). Consulte [arquitetura](../arquitetura/arquitetura-atual.md) para localizar responsabilidades e [histórico](../historico/evolucao-do-projeto.md) para entender mudanças de escopo.
+Comece pela [instalação do zero](instalacao-do-zero.md) para preparar o monorepo, Docker, frontend, backend, Swagger e DBeaver em Windows ou Linux. Use o [manual de validação atual](manual-validacao-update.md) para os resultados esperados por jornada.
 
-A [organização do frontend](organizacao-do-frontend.md) explica os diretórios de páginas, componentes exclusivos e compartilhados, hooks e rotas introduzidos nos checkpoints 6.1 e 6.2, incluindo a localização dos componentes demonstrativos preservados.
+## Desenvolvimento ativo
 
-A [proposta de update de jornadas e previsão](plano-update-jornadas-e-previsao.md) reúne os checkpoints 7 a 12, as decisões de produto já confirmadas e os critérios de teste. O plano foi aprovado para execução com commits e testes automatizados por checkpoint; os testes manuais serão realizados ao final.
+- [Arquitetura atual](../arquitetura/arquitetura-atual.md): páginas, serviços, contratos, fonte de estado e divisões de responsabilidade.
+- [Jornadas e estado atual](../produto/jornadas-e-status.md): identidade, unidade, senha, atendimento, previsão e limitações conhecidas.
+- [Manual de testes atual](manual-validacao-update.md): comandos automatizados, testes E2E com cleanup, cenários manuais e seus outcomes.
+- [Evidências visuais](../evidencias/update/README.md): capturas do navegador de teste; não equivalem a aceite físico.
+- [Histórico do update](../evidencias/update/historico/planejamento-checkpoints-finalizacao.md): decisões, checkpoints, testes e commits desta rodada.
 
-- Atualize a jornada quando mudar o comportamento percebido pelo usuário.
-- Atualize a arquitetura quando mudar um contrato, dependência ou fonte de estado.
-- Registre decisões duráveis com contexto, decisão e consequências. Registre no histórico os marcos verificados e a referência do commit.
-- Use dados fictícios. Antes de versionar, revise diffs e anexos para excluir segredos, dados pessoais, dumps e detalhes de incidentes ainda abertos.
-- Neste update, execute os testes automatizados e registre cada checkpoint em commit; o [teste manual consolidado](manual-validacao-update.md) ocorre no final, por decisão expressa do responsável. Não registre aceite físico antes de recebê-lo.
+## Como manter esta documentação
+
+- Atualize jornadas quando uma mudança altera o que a pessoa usuária pode fazer ou observar.
+- Atualize arquitetura quando mudam contratos, fontes de estado, dependências ou limites de processos.
+- Atualize o manual quando mudam passos, permissões ou resultados esperados; inclua teste negativo e recuperação quando forem parte da regra.
+- Registre em histórico a motivação e a decisão, resultados automatizados, aceite manual quando recebido e hash do commit. Não misture essas evidências.
+- Atualize os READMEs de apresentação para resumir o produto e apontar aos guias detalhados; deixe passos completos nos documentos vinculados.
+- Use somente dados de teste fictícios. Revise diffs e anexos antes de commit para não incluir `.env`, token, e-mail real, dump, dataset ou artefato local.
+
+## Referências históricas
+
+Os roteiros da API e do banco anteriores aos updates atuais foram movidos para [docs/legacy](../legacy/README.md). Consulte essa área para reconstruir decisões antigas, não como instruções da versão integrada atual.

@@ -34,6 +34,26 @@ Foi acrescentado um cenário Playwright que verifica os dois destinos a partir
 da landing page. Ele depende da execução integrada com o laboratório, descrita
 no checkpoint 2.
 
+## Checkpoint 4 — documentação de operação e integração
+
+Os READMEs da raiz e do backend foram atualizados como páginas de apresentação:
+mantêm o resumo do produto e da API, e encaminham os detalhes para os guias de
+instalação, arquitetura, testes e histórico. O manual atual reúne os doze
+usuários fictícios, serviços locais, passos de Swagger e DBeaver e resultados
+esperados; roteiros que descreviam contratos antigos foram movidos para
+docs/legacy/ e marcados como históricos.
+
+O seed ganhou uma preparação não destrutiva para criar ou atualizar as contas
+sem apagar registros do laboratório. O reset, que remove dados temporários,
+continua isolado em temfyla_update na porta 5434. O inicializador passa a
+usar os arquivos e serviços do checkout integrado quando executado em
+Homolog, em vez de preferir um worktree DEVBackEnd que ainda exista.
+
+Os testes automatizados deste checkpoint verificam o seed, os limites do reset,
+a suíte JavaScript, a compilação do frontend e a sintaxe dos helpers Python. A
+execução de E2E com banco real depende de validar o serviço Docker do laboratório;
+não se deve inferir que o banco foi limpo ou reinicializado sem essa execução.
+
 ## Aprovação e evidências
 
 O responsável decidiu executar os testes automatizados e registrar um commit ao fim de cada checkpoint, concentrando a validação física no fim da rodada. Os commits técnicos ficam nas branches correspondentes; somente após concluídos e validados serão integrados em `Homolog`. A aceitação manual continua pertencendo ao responsável e não será indicada como concluída por evidências de build ou Playwright.

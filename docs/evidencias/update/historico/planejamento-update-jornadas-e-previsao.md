@@ -72,7 +72,7 @@ o servidor, tarefas de CPU em workers separados e preservação das transações
 da fila. O crescimento para múltiplos processos depende de distribuição
 compartilhada dos eventos, além da criação de executores.
 
-O [plano detalhado](../desenvolvimento/plano-update-jornadas-e-previsao.md)
+O [plano detalhado arquivado](../../../legacy/plano-update-jornadas-e-previsao.md)
 organiza essas mudanças nos checkpoints 7 a 12, com tarefas separadas entre
 DEVBackEnd e DEVFrontEnd. A consulta confirmou que Homolog e DEVFrontEnd
 já contêm a integração anterior em 33bc734. Esta revisão não promoveu

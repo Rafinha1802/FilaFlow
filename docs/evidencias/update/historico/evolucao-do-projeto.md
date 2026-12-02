@@ -4,7 +4,7 @@
 
 A [execução dos checkpoints 7–12](execucao-update-jornadas.md) registra as
 decisões, implementações, testes e commits desta rodada. O
-[manual consolidado](../desenvolvimento/manual-validacao-update.md) reúne o
+[manual consolidado](../../../desenvolvimento/manual-validacao-update.md) reúne o
 aceite físico pendente. A rodada está apenas nas branches DEV.
 
 - [Análise inicial](analise-inicial-legado.md)

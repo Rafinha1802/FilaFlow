@@ -7,3 +7,6 @@ dist
 /playwright-report/
 /test-results/
 /.e2e/
+__pycache__/
+*.py[cod]
+.pytest_cache/

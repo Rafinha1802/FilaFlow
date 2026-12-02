@@ -17,19 +17,23 @@ def backend_checkout(explicit=None):
     if explicit:
         path = Path(explicit).resolve()
     else:
-        result = subprocess.run(['git', 'worktree', 'list', '--porcelain'], cwd=ROOT,
-                                capture_output=True, text=True, check=True)
-        path = None
-        for block in result.stdout.strip().split('\n\n'):
-            values = dict(line.split(' ', 1) for line in block.splitlines() if ' ' in line)
-            if values.get('branch') == 'refs/heads/DEVBackEnd':
-                path = Path(values['worktree'])
-                break
-        path = path or ROOT
+        branch = subprocess.run(['git', 'branch', '--show-current'], cwd=ROOT,
+                                capture_output=True, text=True, check=True).stdout.strip()
+        if branch.casefold() == 'homolog':
+            path = ROOT
+        else:
+            result = subprocess.run(['git', 'worktree', 'list', '--porcelain'], cwd=ROOT,
+                                    capture_output=True, text=True, check=True)
+            path = None
+            for block in result.stdout.strip().split('\n\n'):
+                values = dict(line.split(' ', 1) for line in block.splitlines() if ' ' in line)
+                if values.get('branch') == 'refs/heads/DEVBackEnd':
+                    path = Path(values['worktree'])
+                    break
+            path = path or ROOT
     if not (path / 'backend/app/api/v2.py').exists():
         raise SystemExit('Informe --backend-checkout com o checkout DEVBackEnd atualizado.')
     return path
-
 
 def stop(process):
     if process.poll() is not None:
@@ -45,15 +49,20 @@ def stop(process):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--backend-checkout')
-    parser.add_argument('--prepare', action='store_true', help='Iniciar/migrar somente o banco separado e criar plataforma.')
+    parser.add_argument('--prepare', action='store_true', help='Iniciar/migrar o laboratório e preparar as contas demo.')
+    parser.add_argument('--reset-lab', action='store_true',
+                        help='Com --prepare, apagar os dados do banco isolado antes de repor a massa de teste.')
     parser.add_argument('--ml', action='store_true', help='Iniciar também o worker da venv-ml com o banco de laboratório.')
     parser.add_argument('--smoke-test', action='store_true', help='Validar a inicialização completa e encerrar os processos filhos.')
     parser.add_argument('--host', default='127.0.0.1', help='Host frontend; use 0.0.0.0 somente para teste autorizado na rede local.')
     args = parser.parse_args()
+    if args.reset_lab and not args.prepare:
+        parser.error('--reset-lab exige --prepare')
     backend = backend_checkout(args.backend_checkout)
     if args.prepare:
-        subprocess.run([sys.executable, str(backend / 'scripts/preparar_update.py'),
-                        '--start', '--migrate', '--platform'], cwd=backend, check=True)
+        prepare_command = [sys.executable, str(backend / 'scripts/preparar_update.py'), '--start', '--migrate']
+        prepare_command.append('--reset-lab' if args.reset_lab else '--seed-demo')
+        subprocess.run(prepare_command, cwd=backend, check=True)
     config = backend / 'backend/.env.update'
     if not config.exists():
         raise SystemExit('Prepare o laboratório primeiro com --prepare.')

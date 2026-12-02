@@ -51,7 +51,7 @@ A promoção para a main ocorrerá após validação do conjunto.
 Cada checkpoint será dividido em mudanças verificáveis. A revisão automatizada
 precederá o teste manual feito pelo responsável pela validação. O aceite manual
 será registrado antes de criar o commit. A sequência, os testes e a estrutura
-de pastas propostas estão no [plano de implementação](../desenvolvimento/plano-checkpoints-4-a-6.md).
+de pastas propostas estão no [plano arquivado](../../../legacy/plano-checkpoints-4-a-6.md).
 
 Este registro descreve decisões de planejamento. As evidências de execução
 serão acrescentadas conforme cada entrega for validada.
